@@ -18,6 +18,7 @@ add_executable(
     unit/test_exceptions.cpp
     unit/test_logger.cpp
     unit/test_tensor.cpp
+    unit/test_rlk.cpp
 )
 
 target_link_libraries(

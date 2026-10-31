@@ -2095,6 +2095,24 @@ The semantic rules live with the data, not with the parser, because they must al
 command line. Validation that only exists in the parser would be skipped on exactly the path where
 a mismatched file is most likely.
 
+The per-triplet rules live one level lower still, in `core/RLK.hpp`: an `altx::RLK` can only be
+built through a constructor that enforces them, so a kernel holding one never re-checks
+`step >= 1`. `broadcastRLK` does the broadcasting and `requireFitsLength` the comparison against
+the shortest instance; `Parameters::validate()` calls both. The C++ rules are deliberately a
+little different from Python's, always by accepting a superset with the same result, or by
+rejecting earlier what Python would fail on later:
+
+- **A list of length 1 broadcasts like a scalar**, for `R` as well as `L` and `K`. A command
+  line cannot tell `-L 3` from a one-element list, so the int/list distinction Python draws
+  cannot exist. Python raises for an `R` list against a scalar `L`; C++ repeats `L`.
+- **Zero is rejected, and so are `l = 1` and `r < 2l-1`.** Python checks `< 0`, so zero passes;
+  `l = 1` then divides by `2l-2 = 0`, and `r = 1` passes `(r-1) % (2l-2) == 0` and fails on a zero
+  slice step in `_embed`.
+- **Arithmetic is overflow-free**: a triplet whose `2l-2`, or default `r = 2l-1`, does not fit an
+  `int` is rejected.
+- **A repeated triplet is rejected.** Python trains it once (`Ps` is a dict keyed by the triplet)
+  and then emits its feature columns twice under the same header.
+
 ### Extraction methods on the command line
 
 The Python API takes `[["mean", 0.05], ["mean_all"]]`, where a missing quantile defaults to `0.05`
