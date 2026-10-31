@@ -1,9 +1,12 @@
 #pragma once
 
+#include <format>
 #include <span>
 #include <vector>
-// #include <cstddef>
 
+#include "core/Exceptions.hpp"
+// #include <cstddef>
+// #include <iostream>
 namespace altx
 {
 
@@ -15,6 +18,25 @@ public:
           my_l(static_cast<int>(l)),
           my_k(static_cast<int>(k))
     {
+        if (r < 0)
+        {
+            throw ParameterError(std::format("The given r {} is negative.", r));
+        }
+        if (l < 0)
+        {
+            throw ParameterError(std::format("The given l {} is negative.", l));
+        }
+        if (k < 0)
+        {
+            throw ParameterError(std::format("The given k {} is negative.", k));
+        }
+        if ((r - 1) % (2 * l - 2) != 0)
+        {
+            throw ParameterError(
+                std::format("Every r should have the form step*(2*l-2)+1, got "
+                            "l: {} and r: {}",
+                            l, r));
+        }
     }
     [[nodiscard]] int r() const noexcept { return my_r; }
     [[nodiscard]] int l() const noexcept { return my_l; }
