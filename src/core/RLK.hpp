@@ -18,24 +18,33 @@ public:
           my_l(static_cast<int>(l)),
           my_k(static_cast<int>(k))
     {
-        if (r < 0)
+        if (r <= 0)
         {
             throw ParameterError(std::format("The given r {} is negative.", r));
         }
-        if (l < 0)
+        if (l <= 0)
         {
             throw ParameterError(std::format("The given l {} is negative.", l));
         }
-        if (k < 0)
+        if (k <= 0)
         {
             throw ParameterError(std::format("The given k {} is negative.", k));
+        }
+        if (l < 2)
+        {
+            throw ParameterError(std::format("l {} must be larger than 1.", l));
         }
         if ((r - 1) % (2 * l - 2) != 0)
         {
             throw ParameterError(
                 std::format("Every r should have the form step*(2*l-2)+1, got "
-                            "l: {} and r: {}",
+                            "l: {} and r: {}.",
                             l, r));
+        }
+        if (r < 2 * l - 1)
+        {
+            throw ParameterError(std::format(
+                "The given r {} is smaller than 2*l-1 {}.", r, 2 * l - 1));
         }
     }
     [[nodiscard]] int r() const noexcept { return my_r; }
