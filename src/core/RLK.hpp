@@ -170,6 +170,15 @@ std::vector<RLK> broadcastRLK(std::span<const int> R, std::span<const int> L,
 void requireFitsLength(std::span<const RLK> triplets,
                        std::size_t shortest_length)
 {
+    for (std::size_t i = 0; i < triplets.size(); i++)
+    {
+        if (static_cast<std::size_t>(triplets[i].r()) > shortest_length)
+        {
+            throw ParameterError(
+                std::format("R {} is greater than the shortest length: {}",
+                            triplets[i].r(), shortest_length));
+        }
+    }
 }
 
 }  // namespace altx
