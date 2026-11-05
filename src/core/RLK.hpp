@@ -131,10 +131,16 @@ std::vector<RLK> broadcastRLK(std::span<const int> R, std::span<const int> L,
     {
         k_vals.assign(K.begin(), K.end());
     }
+    if (R.size() == 0)
+    {
+        r_vals.resize(res_len);
+        for (std::size_t i = 0; i < res_len; i++)
+        {
+            r_vals[i] = 2 * l_vals[i] - 1;
+        }
+    }
     for (std::size_t i = 0; i < res_len; i++)
     {
-        std::cout << r_vals[i] << " " << l_vals[i] << " " << k_vals[i]
-                  << std::endl;
         RLK rlk(r_vals[i], l_vals[i], k_vals[i]);
         ret.push_back(rlk);
     }
