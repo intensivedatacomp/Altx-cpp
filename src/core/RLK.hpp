@@ -99,6 +99,44 @@ std::vector<RLK> broadcastRLK(std::span<const int> R, std::span<const int> L,
             RLK rlk(R[i], L[i], K[i]);
             ret.push_back(rlk);
         }
+        return ret;
+    }
+    std::vector<int> r_vals;
+    std::vector<int> l_vals;
+    std::vector<int> k_vals;
+    const unsigned long res_len =
+        std::max(R.size(), std::max(L.size(), K.size()));
+    std::cout << res_len << std::endl;
+    if (R.size() == 1)
+    {
+        r_vals.resize(res_len, R[0]);
+    }
+    else
+    {
+        r_vals.assign(R.begin(), R.end());
+    }
+    if (L.size() == 1)
+    {
+        l_vals.resize(res_len, L[0]);
+    }
+    else
+    {
+        l_vals.assign(L.begin(), L.end());
+    }
+    if (K.size() == 1)
+    {
+        k_vals.resize(res_len, K[0]);
+    }
+    else
+    {
+        k_vals.assign(K.begin(), K.end());
+    }
+    for (std::size_t i = 0; i < res_len; i++)
+    {
+        std::cout << r_vals[i] << " " << l_vals[i] << " " << k_vals[i]
+                  << std::endl;
+        RLK rlk(r_vals[i], l_vals[i], k_vals[i]);
+        ret.push_back(rlk);
     }
     return ret;
 }
