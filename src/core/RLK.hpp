@@ -1,22 +1,22 @@
 #pragma once
 
+#include <cstddef>
 #include <format>
+#include <limits>
 #include <span>
+#include <variant>
 #include <vector>
 
 #include "core/Exceptions.hpp"
 // #include <cstddef>
-// #include <iostream>
+#include <iostream>
 namespace altx
 {
 
 class RLK
 {
 public:
-    RLK(int r, int l, int k)
-        : my_r(static_cast<int>(r)),
-          my_l(static_cast<int>(l)),
-          my_k(static_cast<int>(k))
+    RLK(int r, int l, int k) : my_r(r), my_l(l), my_k(k)
     {
         if (r <= 0)
         {
@@ -33,6 +33,27 @@ public:
         if (l < 2)
         {
             throw ParameterError(std::format("l {} must be larger than 1.", l));
+        }
+        if (std::numeric_limits<int>::max() - 1 <= l)
+        {
+            throw ParameterError(
+                std::format("The given l () is too large, it cannot be the "
+                            "maximum value of int.",
+                            l));
+        }
+        if (std::numeric_limits<int>::max() / l <= 0)
+        {
+            throw ParameterError(
+                std::format("The given l () is too large, 2*l would overflow "
+                            "stored as int.",
+                            l));
+        }
+        if (std::numeric_limits<int>::max() - 2 * l < -1)
+        {
+            throw ParameterError(
+                std::format("The given l () is too large, 2*l-2 would overflow "
+                            "stored as int.",
+                            l));
         }
         if ((r - 1) % (2 * l - 2) != 0)
         {
