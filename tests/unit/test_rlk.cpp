@@ -416,6 +416,8 @@ TEST(BroadcastRLK, RejectsRepeatedTriplets)
 {
     EXPECT_THROW((void)broadcast({}, {3, 3}, {1}), altx::ParameterError);
     EXPECT_THROW((void)broadcast({}, {3, 4, 3}, {2}), altx::ParameterError);
+    // Three lists of one length: no value is broadcast, nothing is defaulted.
+    EXPECT_THROW((void)broadcast({5, 5}, {3, 3}, {1, 1}), altx::ParameterError);
 
     EXPECT_EQ(broadcast({5, 9}, {3, 3}, {1}).size(), 2U);
     EXPECT_EQ(broadcast({}, {3, 3}, {1, 2}).size(), 2U);
