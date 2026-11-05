@@ -91,6 +91,15 @@ std::vector<RLK> broadcastRLK(std::span<const int> R, std::span<const int> L,
                               std::span<const int> K)
 {
     std::vector<RLK> ret;
+    if (R.size() == L.size() && L.size() == K.size())
+    {
+        // ret.resize(R.size());
+        for (std::size_t i = 0; i < R.size(); i++)
+        {
+            RLK rlk(R[i], L[i], K[i]);
+            ret.push_back(rlk);
+        }
+    }
     return ret;
 }
 
