@@ -1,15 +1,13 @@
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <format>
 #include <limits>
 #include <span>
-#include <variant>
 #include <vector>
 
 #include "core/Exceptions.hpp"
-// #include <cstddef>
-#include <iostream>
 namespace altx
 {
 
@@ -158,6 +156,12 @@ std::vector<RLK> broadcastRLK(std::span<const int> R, std::span<const int> L,
     for (std::size_t i = 0; i < res_len; i++)
     {
         RLK rlk(r_vals[i], l_vals[i], k_vals[i]);
+        if (std::find(ret.begin(), ret.end(), rlk) != ret.end())
+        {
+            throw ParameterError(std::format(
+                "Parameter configuration (R, L, K)=({}, {}, {}) is repeated.",
+                r_vals[i], l_vals[i], k_vals[i]));
+        }
         ret.push_back(rlk);
     }
     return ret;
