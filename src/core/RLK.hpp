@@ -91,6 +91,14 @@ std::vector<RLK> broadcastRLK(std::span<const int> R, std::span<const int> L,
                               std::span<const int> K)
 {
     std::vector<RLK> ret;
+    if (L.size() == 0)
+    {
+        throw ParameterError(std::format("The given L vector is empty."));
+    }
+    if (K.size() == 0)
+    {
+        throw ParameterError(std::format("The given K vector is empty."));
+    }
     if (R.size() == L.size() && L.size() == K.size())
     {
         // ret.resize(R.size());
@@ -106,7 +114,15 @@ std::vector<RLK> broadcastRLK(std::span<const int> R, std::span<const int> L,
     std::vector<int> k_vals;
     const unsigned long res_len =
         std::max(R.size(), std::max(L.size(), K.size()));
-    std::cout << res_len << std::endl;
+    if (((R.size() > 1 && L.size() > 1) && R.size() != L.size()) ||
+        ((R.size() > 1 && K.size() > 1) && R.size() != K.size()) ||
+        ((L.size() > 1 && K.size() > 1) && L.size() != K.size()))
+    {
+        throw ParameterError(std::format(
+            "The lengths of R, L, and K have to be same if they are longer "
+            "than 1, got len(R): {}, len(L): {}, len(K): {}",
+            R.size(), L.size(), K.size()));
+    }
     if (R.size() == 1)
     {
         r_vals.resize(res_len, R[0]);
