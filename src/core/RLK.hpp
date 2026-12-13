@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <format>
+#include <iostream>
 #include <limits>
 #include <span>
 #include <vector>
@@ -35,35 +36,37 @@ public:
         if (std::numeric_limits<int>::max() - 1 <= l)
         {
             throw ParameterError(
-                std::format("The given l () is too large, it cannot be the "
+                std::format("The given l {} is too large, it cannot be the "
                             "maximum value of int.",
                             l));
         }
-        if (std::numeric_limits<int>::max() / l <= 0)
+        std::cout << std::numeric_limits<int>::max() / 2 << " " << l
+                  << std::endl;
+        if (std::numeric_limits<int>::max() / 2 <= l - 2)
         {
             throw ParameterError(
-                std::format("The given l () is too large, 2*l would overflow "
+                std::format("The given l {} is too large, 2*l would overflow "
                             "stored as int.",
                             l));
         }
-        if (std::numeric_limits<int>::max() - 2 * l < -1)
+        if (std::numeric_limits<int>::max() - l - l < -2)
         {
             throw ParameterError(
-                std::format("The given l () is too large, 2*l-2 would overflow "
+                std::format("The given l {} is too large, 2*l-2 would overflow "
                             "stored as int.",
                             l));
         }
-        if ((r - 1) % (2 * l - 2) != 0)
+        if ((r - 1) % (l - 2 + l) != 0)
         {
             throw ParameterError(
                 std::format("Every r should have the form step*(2*l-2)+1, got "
                             "l: {} and r: {}.",
                             l, r));
         }
-        if (r < 2 * l - 1)
+        if (r < l - 1 + l)
         {
             throw ParameterError(std::format(
-                "The given r {} is smaller than 2*l-1 {}.", r, 2 * l - 1));
+                "The given r {} is smaller than 2*l-1 {}.", r, l - 1 + l));
         }
     }
     [[nodiscard]] int r() const noexcept { return my_r; }
