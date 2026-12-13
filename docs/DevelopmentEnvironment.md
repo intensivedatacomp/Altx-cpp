@@ -17,7 +17,7 @@ separately in @ref code_quality.
 | Image             | Contains                                                     | Status                |
 | ----------------- | ------------------------------------------------------------ | --------------------- |
 | `base-cpu`        | OpenBLAS (openmp build), LAPACKE, serial HDF5, libgomp        | built                 |
-| `dev-cpu`         | `base-cpu` + toolchain, Vim (with clipboard), clangd, gdb, Doxygen, uv, pre-commit | built |
+| `dev-cpu`         | `base-cpu` + toolchain, Vim (with clipboard), clangd, gdb, Doxygen, uv, pre-commit, ssh client | built |
 | `runtime-cpu`     | `base-cpu` + `altx-serial`, `altx-omp`                        | built                 |
 | `runtime-cpu-mpi` | + OpenMPI, parallel HDF5                                       | development stage 5   |
 | `dev-gpu`, `runtime-gpu` | + ROCm                                                  | development stage 6   |
@@ -266,6 +266,43 @@ first run, and later image rebuilds would appear to have no effect.
 @warning A *named* volume at a path that does not exist in the image is created owned by `root`,
 so `non_root` cannot write to it and the history is silently lost. Bind-mount a host file, or add
 the directory to the Dockerfile with the right owner first.
+
+@subsection devenv_running_git Committing and pushing from the container
+
+Commit and push from inside the container, not from the host. Both hook stages then run with the
+image's tools: the `pre-commit` hooks from the environments baked into the image, and the
+`pre-push` hook, `scripts/ci/docs.sh`, with the image's Doxygen and graphviz. Run on the host, the
+`pre-push` hook would configure the `doxygen` preset with host paths, the same problem a
+host-configured `build/cpu-omp-debug` causes for clangd.
+
+The hooks themselves need no setup. `.git/hooks/pre-commit` records the path of whichever
+`pre-commit` installed it; when that path does not exist, as a host path does not inside the
+container, the hook falls back to `pre-commit` on `PATH`, which is the image's.
+
+Three things come from the host instead, all at run time and all read-only:
+
+```bash
+docker run --rm -it -v "$PWD:/workspace" -w /workspace \
+    -v "$HOME/.gitconfig:/home/non_root/.config/git/config:ro" \
+    -v "$SSH_AUTH_SOCK:/ssh-agent" -e SSH_AUTH_SOCK=/ssh-agent \
+    -v "$HOME/.ssh/known_hosts:/etc/ssh/ssh_known_hosts:ro" \
+    ghcr.io/intensivedatacomp/altx-cpp/dev-cpu:edge
+```
+
+| Mount | Why |
+| ----- | --- |
+| `~/.gitconfig` → `~/.config/git/config` | Your name and email; without them `git commit` stops with "Please tell me who you are". Git reads the XDG file *in addition to* `~/.gitconfig`, so the image's own global settings — `safe.directory /workspace`, the `lg*` aliases — survive. Mounting over `~/.gitconfig` would replace them. |
+| The SSH agent socket | `origin` is an SSH remote. The agent signs for the container and the private keys never enter it. Check `ssh-add -l` on the host lists a key first. |
+| `known_hosts` → `/etc/ssh/ssh_known_hosts` | GitHub's host key, so `ssh` does not stop to ask. The system-wide path avoids creating `~/.ssh`, which Docker would make owned by `root`. |
+
+Inside, `ssh -T git@github.com` should greet you by your GitHub user name; after that `git commit`
+and `git push` work as on the host. VS Code's Dev Containers extension does the first two mounts'
+work by itself — it copies `~/.gitconfig` in and forwards the agent — so there it is only the
+missing `ssh` binary that this image had to supply.
+
+@note If your host `~/.gitconfig` names host-only programs — a credential helper, a GPG or SSH
+signing program, an `include.path` — git inside the container warns about or fails on them. Mount
+a small file holding just the `[user]` section instead.
 
 @section devenv_editor Editor tooling
 

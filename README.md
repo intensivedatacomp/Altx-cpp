@@ -27,6 +27,17 @@ docker run --pull always --rm -it -v "$PWD:/workspace" -w /workspace \
     ghcr.io/intensivedatacomp/altx-cpp/dev-cpu:edge
 ```
 
+To commit and push from inside the container, so the hooks run with the image's tools, also hand it
+your git identity, your SSH agent and GitHub's host key (read-only; no keys enter the container):
+
+```bash
+docker run --pull always --rm -it -v "$PWD:/workspace" -w /workspace \
+    -v "$HOME/.gitconfig:/home/non_root/.config/git/config:ro" \
+    -v "$SSH_AUTH_SOCK:/ssh-agent" -e SSH_AUTH_SOCK=/ssh-agent \
+    -v "$HOME/.ssh/known_hosts:/etc/ssh/ssh_known_hosts:ro" \
+    ghcr.io/intensivedatacomp/altx-cpp/dev-cpu:edge
+```
+
 To build the image yourself instead — which is also how you get one matching your own uid — use
 `./scripts/build_docker_images_locally.sh --target dev` and run `altx-cpp/dev-cpu:local`.
 

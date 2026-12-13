@@ -288,6 +288,12 @@ smoke_dev() {
     else
         die "xclip missing from ${DEV_IMG}"
     fi
+    # `ssh -V`, not `--version`, so it cannot join the loop below.
+    if in_image "${DEV_IMG}" "command -v ssh >/dev/null"; then
+        ok "ssh present"
+    else
+        die "ssh missing from ${DEV_IMG} -- git push to an SSH remote would fail"
+    fi
 
     for tool in g++ cmake ninja gdb git vim clangd clang-format doxygen uv python python3; do
         local version
