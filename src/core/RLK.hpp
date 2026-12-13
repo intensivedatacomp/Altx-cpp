@@ -104,7 +104,16 @@ std::vector<RLK> broadcastRLK(std::span<const int> R, std::span<const int> L,
         for (std::size_t i = 0; i < R.size(); i++)
         {
             RLK rlk(R[i], L[i], K[i]);
-            ret.push_back(rlk);
+            if (std::find(ret.begin(), ret.end(), rlk) == ret.end())
+            {
+                ret.push_back(rlk);
+            }
+            else
+            {
+                throw altx::ParameterError(std::format(
+                    "The RLK triplet ({}, {}, {}) was given multiple times.",
+                    rlk.r(), rlk.l(), rlk.k()));
+            }
         }
         return ret;
     }
@@ -171,7 +180,16 @@ std::vector<RLK> broadcastRLK(std::span<const int> R, std::span<const int> L,
                 "Parameter configuration (R, L, K)=({}, {}, {}) is repeated.",
                 r_vals[i], l_vals[i], k_vals[i]));
         }
-        ret.push_back(rlk);
+        if (std::find(ret.begin(), ret.end(), rlk) == ret.end())
+        {
+            ret.push_back(rlk);
+        }
+        else
+        {
+            throw altx::ParameterError(std::format(
+                "The RLK triplet ({}, {}, {}) was given multiple times.",
+                rlk.r(), rlk.l(), rlk.k()));
+        }
     }
     return ret;
 }
