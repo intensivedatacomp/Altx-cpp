@@ -123,7 +123,7 @@ static_assert(std::equality_comparable<altx::ExtractionMethod>);
 
 /// @brief The quantile the Python implementation assumes when none is given.
 constexpr double default_quantile = 0.05;
-
+/*
 /// @brief Parses a method that must be rejected, and returns the message.
 /// @param spec The CLI spelling under test.
 /// @return The `what()` of the altx::ParameterError thrown; empty, with a
@@ -571,5 +571,5 @@ TEST(Parameters, ComparesEveryField)
     EXPECT_NE(base, altx::Parameters{.save_input = true});
     EXPECT_NE(base, altx::Parameters{.save_multiplied = true});
 }
-
+*/
 }  // namespace

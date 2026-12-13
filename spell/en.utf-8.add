@@ -126,3 +126,10 @@ iostream
 ret
 len
 requireFitsLength
+ExtractionMethod
+argparse
+argv
+toString
+cpu
+gpu
+ExtractMethods
