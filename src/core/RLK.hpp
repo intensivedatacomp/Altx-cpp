@@ -72,7 +72,7 @@ public:
     [[nodiscard]] int k() const noexcept { return my_k; }
     [[nodiscard]] int step() const noexcept
     {
-        return (my_r - 1) / (2 * my_l - 2);
+        return (my_r - 1) / (my_l - 2 + my_l);
     }
 
     bool operator==(const RLK &other) const noexcept
@@ -161,6 +161,11 @@ inline std::vector<RLK> broadcastRLK(std::span<const int> R,
         r_vals.resize(res_len);
         for (std::size_t i = 0; i < res_len; i++)
         {
+            if (l_vals[i] < 2)
+            {
+                throw ParameterError(std::format(
+                    "l must be at least 2, but got {}.", l_vals[i]));
+            }
             if (std::numeric_limits<int>::max() / 2 <= l_vals[i] - 2 ||
                 std::numeric_limits<int>::max() - l_vals[i] - l_vals[i] < -2)
             {
@@ -181,16 +186,7 @@ inline std::vector<RLK> broadcastRLK(std::span<const int> R,
                 "Parameter configuration (R, L, K)=({}, {}, {}) is repeated.",
                 r_vals[i], l_vals[i], k_vals[i]));
         }
-        if (std::find(ret.begin(), ret.end(), rlk) == ret.end())
-        {
-            ret.push_back(rlk);
-        }
-        else
-        {
-            throw altx::ParameterError(std::format(
-                "The RLK triplet ({}, {}, {}) was given multiple times.",
-                rlk.r(), rlk.l(), rlk.k()));
-        }
+        ret.push_back(rlk);
     }
     return ret;
 }
