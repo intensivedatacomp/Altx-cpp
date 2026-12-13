@@ -86,8 +86,9 @@ private:
     int my_k;
 };
 
-std::vector<RLK> broadcastRLK(std::span<const int> R, std::span<const int> L,
-                              std::span<const int> K)
+inline std::vector<RLK> broadcastRLK(std::span<const int> R,
+                                     std::span<const int> L,
+                                     std::span<const int> K)
 {
     std::vector<RLK> ret;
     if (L.size() == 0)
@@ -194,8 +195,8 @@ std::vector<RLK> broadcastRLK(std::span<const int> R, std::span<const int> L,
     return ret;
 }
 
-void requireFitsLength(std::span<const RLK> triplets,
-                       std::size_t shortest_length)
+inline void requireFitsLength(std::span<const RLK> triplets,
+                              std::size_t shortest_length)
 {
     for (std::size_t i = 0; i < triplets.size(); i++)
     {
