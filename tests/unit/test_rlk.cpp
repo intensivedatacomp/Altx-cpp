@@ -400,6 +400,17 @@ TEST(BroadcastRLK, RejectsADefaultRThatOverflows)
                  altx::ParameterError);
 }
 
+/// @brief With an empty `R`, a non-positive `l` is rejected before `2l-1` is
+///   computed from it: the default must not overflow on the way to the error.
+TEST(BroadcastRLK, RejectsANonPositiveLWithDefaultR)
+{
+    for (const int bad : {1, 0, -1, std::numeric_limits<int>::min()})
+    {
+        EXPECT_THROW((void)broadcast({}, {bad}, {1}), altx::ParameterError)
+            << "l = " << bad;
+    }
+}
+
 /// @brief The largest `l` whose default `r = 2l-1` still fits is accepted.
 TEST(BroadcastRLK, AcceptsTheLargestDefaultR)
 {
