@@ -61,10 +61,15 @@ if(ALTX_SANITIZERS)
     # -fno-omit-frame-pointer and -g are what turn a sanitizer report from an
     # address into a stack trace; without them the tool fires correctly and
     # says nothing useful.
+    #
+    # -fno-sanitize-recover=all makes the first report abort the process.
+    # UBSan otherwise prints "runtime error" and carries on, so a test that
+    # overflows a signed integer still passes and ctest shows nothing.
     target_compile_options(
         altx_sanitizers
         INTERFACE
             -fsanitize=${ALTX_SANITIZERS}
+            -fno-sanitize-recover=all
             -fno-omit-frame-pointer
             -fno-optimize-sibling-calls
             -g
