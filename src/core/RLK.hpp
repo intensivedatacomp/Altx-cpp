@@ -99,25 +99,6 @@ inline std::vector<RLK> broadcastRLK(std::span<const int> R,
     {
         throw ParameterError(std::format("The given K vector is empty."));
     }
-    if (R.size() == L.size() && L.size() == K.size())
-    {
-        // ret.resize(R.size());
-        for (std::size_t i = 0; i < R.size(); i++)
-        {
-            RLK rlk(R[i], L[i], K[i]);
-            if (std::find(ret.begin(), ret.end(), rlk) == ret.end())
-            {
-                ret.push_back(rlk);
-            }
-            else
-            {
-                throw altx::ParameterError(std::format(
-                    "The RLK triplet ({}, {}, {}) was given multiple times.",
-                    rlk.r(), rlk.l(), rlk.k()));
-            }
-        }
-        return ret;
-    }
     std::vector<int> r_vals;
     std::vector<int> l_vals;
     std::vector<int> k_vals;
