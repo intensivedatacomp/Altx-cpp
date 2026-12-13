@@ -33,24 +33,10 @@ public:
         {
             throw ParameterError(std::format("l {} must be larger than 1.", l));
         }
-        if (std::numeric_limits<int>::max() - 1 <= l)
-        {
-            throw ParameterError(
-                std::format("The given l {} is too large, it cannot be the "
-                            "maximum value of int.",
-                            l));
-        }
         if (std::numeric_limits<int>::max() / 2 <= l - 2)
         {
             throw ParameterError(
                 std::format("The given l {} is too large, 2*l would overflow "
-                            "stored as int.",
-                            l));
-        }
-        if (std::numeric_limits<int>::max() - l - l < -2)
-        {
-            throw ParameterError(
-                std::format("The given l {} is too large, 2*l-2 would overflow "
                             "stored as int.",
                             l));
         }
