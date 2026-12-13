@@ -91,9 +91,16 @@ RUN echo "apt snapshot ${APT_SNAPSHOT}" && \
 # docs/DevelopmentEnvironment.md. Without DISPLAY Vim works as before and the +
 # and * registers are simply container-local. xclip is the same clipboard for
 # the shell: `git diff | xclip -selection clipboard`.
+#
+# openssh-client so that `git push` works from inside the container: origin is
+# an SSH remote, and the pre-push hook needs Doxygen, which only the image has.
+# Only the client -- no keys are ever baked in. The host's agent socket is
+# handed in at run time; see "Committing and pushing from the container" in
+# docs/DevelopmentEnvironment.md.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     vim-gtk3 \
     xclip \
+    openssh-client \
     clangd-18 \
     clang-format-18 \
     clang-tidy-18 \
@@ -261,6 +268,15 @@ COPY --chown=${UID}:${GID} .pre-commit-config.yaml /tmp/precommit/.pre-commit-co
 # `exit 1` rather than letting the loop fall out: after the last attempt the
 # `for` would end with the status of `sleep`, and a build that cannot install
 # its hooks must not go on to prune a cache it never populated.
+#
+# The `chmod -R u+w` before deleting ~/.cache/virtualenv is not optional either.
+# virtualenv 21 keeps the pip it seeds environments from as an "image" in that
+# cache with read-only directories, so a bare `rm -rf` cannot unlink the files
+# inside them and fails the build with "Permission denied" -- which is what
+# the weekly rebuild hit once `uv tool install pre-commit` resolved to it. The
+# hook environments themselves hold copies, not links, so they are writable and
+# unaffected. Guarded, because a hook set with no Python hooks never creates the
+# directory.
 WORKDIR /tmp/precommit
 RUN git init -q . && \
     for attempt in 1 2 3; do \
@@ -279,6 +295,8 @@ RUN git init -q . && \
            -o -name pkg_resources -o -name setuptools \
            -o -name 'setuptools-*.dist-info' \) -prune -exec rm -rf {} + && \
     find "${HOME}/.cache/pre-commit" -path '*/py_env-*/bin/pip*' -delete && \
+    { [ ! -d "${HOME}/.cache/virtualenv" ] || \
+      chmod -R u+w "${HOME}/.cache/virtualenv"; } && \
     rm -rf "${HOME}/.cache/go-build" "${HOME}/.cache/pip" \
            "${HOME}/.cache/virtualenv" && \
     [ -n "$(find "${HOME}/.cache/pre-commit" \
