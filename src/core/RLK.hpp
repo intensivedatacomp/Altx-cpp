@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <cstddef>
 #include <format>
-// #include <iostream>
 #include <limits>
 #include <span>
 #include <vector>
@@ -61,10 +60,7 @@ public:
         return (my_r - 1) / (my_l - 2 + my_l);
     }
 
-    bool operator==(const RLK &other) const noexcept
-    {
-        return my_r == other.r() && my_l == other.l() && my_k == other.k();
-    }
+    bool operator==(const RLK &other) const noexcept = default;
 
 private:
     int my_r;
@@ -79,16 +75,16 @@ inline std::vector<RLK> broadcastRLK(std::span<const int> R,
     std::vector<RLK> ret;
     if (L.size() == 0)
     {
-        throw ParameterError(std::format("The given L vector is empty."));
+        throw ParameterError("The given L vector is empty.");
     }
     if (K.size() == 0)
     {
-        throw ParameterError(std::format("The given K vector is empty."));
+        throw ParameterError("The given K vector is empty.");
     }
     std::vector<int> r_vals;
     std::vector<int> l_vals;
     std::vector<int> k_vals;
-    const unsigned long res_len =
+    const std::size_t res_len =
         std::max(R.size(), std::max(L.size(), K.size()));
     if (((R.size() > 1 && L.size() > 1) && R.size() != L.size()) ||
         ((R.size() > 1 && K.size() > 1) && R.size() != K.size()) ||

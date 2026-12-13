@@ -32,14 +32,14 @@
 
 #include <gtest/gtest.h>
 
-// #include <concepts>
+#include <concepts>
 #include <cstddef>
 #include <limits>
-// #include <span>
+#include <span>
 #include <string>
-// #include <type_traits>
-// #include <utility>
-// #include <vector>
+#include <type_traits>
+#include <utility>
+#include <vector>
 
 #include "core/Exceptions.hpp"
 #include "core/RLK.hpp"
