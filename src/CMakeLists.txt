@@ -10,7 +10,7 @@
 # ALT-CPP made, and "One library, conditional sources" in the plan is the
 # argument against it.
 
-add_library(altx_core STATIC core/Exceptions.cpp)
+add_library(altx_core STATIC core/Exceptions.cpp core/Parameters.cpp)
 add_library(altx::core ALIAS altx_core)
 
 # Headers live next to their sources and are included by their path below

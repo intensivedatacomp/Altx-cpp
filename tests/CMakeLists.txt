@@ -19,6 +19,7 @@ add_executable(
     unit/test_logger.cpp
     unit/test_tensor.cpp
     unit/test_rlk.cpp
+    unit/test_parameters.cpp
 )
 
 target_link_libraries(
