@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <format>
-#include <iostream>
+// #include <iostream>
 #include <limits>
 #include <span>
 #include <vector>
@@ -40,8 +40,6 @@ public:
                             "maximum value of int.",
                             l));
         }
-        std::cout << std::numeric_limits<int>::max() / 2 << " " << l
-                  << std::endl;
         if (std::numeric_limits<int>::max() / 2 <= l - 2)
         {
             throw ParameterError(
@@ -153,7 +151,15 @@ std::vector<RLK> broadcastRLK(std::span<const int> R, std::span<const int> L,
         r_vals.resize(res_len);
         for (std::size_t i = 0; i < res_len; i++)
         {
-            r_vals[i] = 2 * l_vals[i] - 1;
+            if (std::numeric_limits<int>::max() / 2 <= l_vals[i] - 2 ||
+                std::numeric_limits<int>::max() - l_vals[i] - l_vals[i] < -2)
+            {
+                throw ParameterError(std::format(
+                    "The given l {} is too large, 2*l-1 would overflow "
+                    "stored as int.",
+                    l_vals[i]));
+            }
+            r_vals[i] = l_vals[i] - 1 + l_vals[i];
         }
     }
     for (std::size_t i = 0; i < res_len; i++)
