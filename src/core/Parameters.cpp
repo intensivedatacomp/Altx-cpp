@@ -3,8 +3,10 @@
 #include <pthread.h>
 
 #include <charconv>
+#include <cmath>
 #include <iostream>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -213,6 +215,20 @@ std::vector<RLK> Parameters::validate(std::size_t shortest_length) const
     std::vector<RLK> res =
         broadcastRLK(window_lengths, law_dimensions, window_steps);
     requireFitsLength(res, shortest_length);
+    std::set<std::string> used_methods;
+    for (std::size_t i = 0; i < extraction_methods.size(); i++)
+    {
+        std::string ex_met_txt = extraction_methods[i].toString();
+        if (used_methods.find(ex_met_txt) != used_methods.end())
+        {
+            throw ParameterError(
+                std::format("Extraction method {} is repeated.", ex_met_txt));
+        }
+        else
+        {
+            used_methods.insert(ex_met_txt);
+        }
+    }
     return res;
 };
 
