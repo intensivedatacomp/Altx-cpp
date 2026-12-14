@@ -23,7 +23,6 @@ ExtractionMethod::ExtractionMethod(Statistic stat, double quantile, int order)
 
 ExtractionMethod ExtractionMethod::parse(std::string_view method)
 {
-    std::cout << "****" << method << "******************" << std::endl;
     std::size_t found = method.find(":");
     Statistic stat;
     std::string_view statistic_str = method.substr(0, found);
@@ -39,49 +38,7 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
         if (ec == std::errc() &&
             ptr == quantile_str.data() + quantile_str.size())
         {
-            if (0 <= quantile && quantile <= 1)
-            {
-                if (statistic_str == "mean")
-                {
-                    stat = Statistic::Mean;
-                }
-                else if (statistic_str == "var")
-                {
-                    stat = Statistic::Variance;
-                }
-                else if (statistic_str == "excess_kurtosis")
-                {
-                    stat = Statistic::ExcessKurtosis;
-                }
-                else if (statistic_str.ends_with("_moment"))
-                {
-                    std::size_t found_order = statistic_str.find("_");
-                    std::string_view order_str =
-                        statistic_str.substr(0, found_order - 2);
-                    auto [order_ptr, order_ec] = std::from_chars(
-                        order_str.data(), order_str.data() + order_str.size(),
-                        order);
-
-                    if (order_ec == std::errc() &&
-                        order_ptr == order_str.data() + order_str.size())
-                    {
-                        stat = Statistic::Moment;
-                    }
-                    else
-                    {
-                        throw ParameterError(
-                            std::format("The order value \"{}\" cannot be "
-                                        "converted to int.",
-                                        order_str));
-                    }
-                }
-                else
-                {
-                    throw ParameterError(std::format(
-                        "Unknown extraction method {}", statistic_str));
-                }
-            }
-            else
+            if (!(0 <= quantile && quantile <= 1))
             {
                 throw ParameterError(std::format(
                     "The quantile value has to be in range [0, 1], but got {}.",
@@ -98,15 +55,45 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
     else
     {
         statistic_str = method;
-        if (statistic_str == "mean_all")
+        quantile = 0.05;
+    }
+
+    if (statistic_str == "mean")
+    {
+        stat = Statistic::Mean;
+    }
+    else if (statistic_str == "var")
+    {
+        stat = Statistic::Variance;
+    }
+    else if (statistic_str == "excess_kurtosis")
+    {
+        stat = Statistic::ExcessKurtosis;
+    }
+    else if (statistic_str.ends_with("_moment"))
+    {
+        std::size_t found_order = statistic_str.find("_");
+        std::string_view order_str = statistic_str.substr(0, found_order - 2);
+        auto [order_ptr, order_ec] = std::from_chars(
+            order_str.data(), order_str.data() + order_str.size(), order);
+
+        if (order_ec == std::errc() &&
+            order_ptr == order_str.data() + order_str.size())
         {
-            stat = Statistic::MeanAll;
+            stat = Statistic::Moment;
         }
         else
         {
             throw ParameterError(
-                std::format("Unknown extraction method {}", statistic_str));
+                std::format("The order value \"{}\" cannot be "
+                            "converted to int.",
+                            order_str));
         }
+    }
+    else
+    {
+        throw ParameterError(
+            std::format("Unknown extraction method {}", statistic_str));
     }
     return ExtractionMethod{stat, quantile, order};
 };

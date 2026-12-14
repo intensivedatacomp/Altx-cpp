@@ -224,7 +224,7 @@ TEST(ExtractionMethod, ParsesEachStatisticWithAQuantile)
     EXPECT_EQ(moment.quantile(), std::optional<double>{0.75});
 }
 
-/*/// @brief Without a quantile, the Python default `0.05` is used.
+/// @brief Without a quantile, the Python default `0.05` is used.
 TEST(ExtractionMethod, DefaultsTheQuantile)
 {
     for (const std::string_view spec :
@@ -403,7 +403,7 @@ TEST(ExtractionMethod, ComparesTheParsedValues)
     EXPECT_NE(ExtractionMethod::parse("3rd_moment"),
               ExtractionMethod::parse("4th_moment"));
 }
-
+/*
 // --- The parameter set ------------------------------------------------------
 
 /// @brief The defaults are those of the Python `Altx.__init__`: no `R`,
