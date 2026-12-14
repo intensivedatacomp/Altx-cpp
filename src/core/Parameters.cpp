@@ -14,6 +14,8 @@
 namespace altx
 {
 
+static const double DEFAULT_QUANTILE = 0.05;
+
 ExtractionMethod::ExtractionMethod(Statistic stat,
                                    std::optional<double> quantile, int order)
     : my_statistic(stat),
@@ -53,11 +55,16 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
                 "The quantile value \"{}\" cannot be converted to double.",
                 quantile_str));
         }
+        if (statistic_str == "mean_all")
+        {
+            throw ParameterError(
+                "Extraction method mean_all does not take a quantile value.");
+        }
     }
     else
     {
         statistic_str = method;
-        quantile_value = 0.05;
+        quantile_value = DEFAULT_QUANTILE;
     }
 
     if (statistic_str == "mean")
