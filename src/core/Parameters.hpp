@@ -35,6 +35,10 @@ public:
     std::optional<double> quantile() const noexcept;
     std::string toString() const;
     bool operator==(const ExtractionMethod &other) const noexcept = default;
+
+private:
+    Statistic my_statistic;
+    std::optional<double> my_quantile;
 };
 
 class Parameters

@@ -123,7 +123,7 @@ static_assert(std::equality_comparable<altx::ExtractionMethod>);
 
 /// @brief The quantile the Python implementation assumes when none is given.
 constexpr double default_quantile = 0.05;
-/*
+
 /// @brief Parses a method that must be rejected, and returns the message.
 /// @param spec The CLI spelling under test.
 /// @return The `what()` of the altx::ParameterError thrown; empty, with a
@@ -224,7 +224,7 @@ TEST(ExtractionMethod, ParsesEachStatisticWithAQuantile)
     EXPECT_EQ(moment.quantile(), std::optional<double>{0.75});
 }
 
-/// @brief Without a quantile, the Python default `0.05` is used.
+/*/// @brief Without a quantile, the Python default `0.05` is used.
 TEST(ExtractionMethod, DefaultsTheQuantile)
 {
     for (const std::string_view spec :
