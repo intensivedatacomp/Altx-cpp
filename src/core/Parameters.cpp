@@ -1,10 +1,11 @@
+/// @file
+/// @brief Out-of-line members of altx::ExtractionMethod and altx::Parameters,
+///   declared in Parameters.hpp.
+
 #include "core/Parameters.hpp"
 
-#include <pthread.h>
-
 #include <charconv>
-#include <cmath>
-#include <iostream>
+#include <format>
 #include <optional>
 #include <set>
 #include <string>
@@ -16,6 +17,7 @@
 namespace altx
 {
 
+/// The quantile the Python implementation assumes when none is given.
 static const double DEFAULT_QUANTILE = 0.05;
 
 ExtractionMethod::ExtractionMethod(Statistic stat,
@@ -44,6 +46,9 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
         if (ec == std::errc() &&
             ptr == quantile_str.data() + quantile_str.size())
         {
+            // Written as a negation, not `q < 0 || q > 1`: every comparison
+            // with NaN is false, so this form rejects NaN as well as the
+            // infinities, which from_chars accepts as numbers.
             if (!(0 <= quantile_value && quantile_value <= 1))
             {
                 throw ParameterError(std::format(
@@ -100,8 +105,6 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
         }
         std::string_view order_str = statistic_str.substr(0, found_order - 2);
         std::string_view ordinal_str = statistic_str.substr(found_order - 2, 2);
-        std::cout << "*" << statistic_str << "*" << ordinal_str << "*"
-                  << std::endl;
         auto [order_ptr, order_ec] = std::from_chars(
             order_str.data(), order_str.data() + order_str.size(), order);
 
@@ -114,19 +117,7 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
                     "The order of the moment cannot be negative, got {}",
                     order));
             }
-            if ((order == 1 && ordinal_str != "st") ||
-                (order == 2 && ordinal_str != "nd") ||
-                (order == 3 && ordinal_str != "rd") ||
-                (order > 20 && order % 10 == 1 && order % 100 != 11 &&
-                 ordinal_str != "st") ||
-                (order > 20 && order % 10 == 2 && order % 100 != 12 &&
-                 ordinal_str != "nd") ||
-                (order > 20 && order % 10 == 3 && order % 100 != 13 &&
-                 ordinal_str != "rd") ||
-                (order > 20 && order % 10 != 1 && order % 10 != 2 &&
-                 order % 10 != 3 && ordinal_str != "th") ||
-                (ordinal_str != "st" && ordinal_str != "nd" &&
-                 ordinal_str != "rd" && ordinal_str != "th"))
+            if (ordinal_str != get_ordinal_ending(order))
             {
                 throw ParameterError(std::format(
                     "The order has to be given as a valid cardinal, got {}",
@@ -159,6 +150,27 @@ std::optional<double> ExtractionMethod::quantile() const noexcept
     return my_quantile;
 };
 
+std::string ExtractionMethod::get_ordinal_ending(int number) noexcept
+{
+    if (10 <= number && number <= 20)
+    {
+        return "th";
+    }
+    if (number == 1 || (number % 10 == 1 && number % 100 != 11))
+    {
+        return "st";
+    }
+    else if (number == 2 || (number % 10 == 2 && number % 100 != 12))
+    {
+        return "nd";
+    }
+    else if (number == 3 || (number % 10 == 3 && number % 100 != 13))
+    {
+        return "rd";
+    }
+    return "th";
+};
+
 std::string ExtractionMethod::toString() const
 {
     std::string statistic_str;
@@ -177,27 +189,8 @@ std::string ExtractionMethod::toString() const
             statistic_str = "excess_kurtosis";
             break;
         case Statistic::Moment:
-            if (my_order == 1 ||
-                (my_order > 20 && my_order % 100 != 11 && my_order % 10 == 1))
-            {
-                statistic_str = std::format("{}st", my_order);
-            }
-            else if (my_order == 2 || (my_order > 20 && my_order % 100 != 12 &&
-                                       my_order % 10 == 2))
-            {
-                statistic_str = std::format("{}nd", my_order);
-            }
-            else if (my_order == 3 || (my_order > 20 && my_order % 100 != 13 &&
-                                       my_order % 10 == 3))
-            {
-                statistic_str = std::format("{}rd", my_order);
-            }
-            else
-            {
-                statistic_str = std::format("{}th", my_order);
-            }
-
-            statistic_str += "_moment";
+            statistic_str = std::format("{}{}_moment", my_order,
+                                        get_ordinal_ending(my_order));
             break;
     }
     if (my_quantile.has_value())
