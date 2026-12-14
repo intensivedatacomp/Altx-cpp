@@ -91,6 +91,12 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
     {
         quantile = quantile_value;
         std::size_t found_order = statistic_str.find("_");
+        if (found_order <= 2)
+        {
+            throw ParameterError(std::format(
+                "The format of the extraction method \"{}\" is incorrect",
+                statistic_str));
+        }
         std::string_view order_str = statistic_str.substr(0, found_order - 2);
         std::string_view ordinal_str = statistic_str.substr(found_order - 2, 2);
         std::cout << "*" << statistic_str << "*" << ordinal_str << "*"
@@ -117,7 +123,9 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
                 (order > 20 && order % 10 == 3 && order % 100 != 13 &&
                  ordinal_str != "rd") ||
                 (order > 20 && order % 10 != 1 && order % 10 != 2 &&
-                 order % 10 != 3 && ordinal_str != "th"))
+                 order % 10 != 3 && ordinal_str != "th") ||
+                (ordinal_str != "st" && ordinal_str != "nd" &&
+                 ordinal_str != "rd" && ordinal_str != "th"))
             {
                 throw ParameterError(std::format(
                     "The order has to be given as a valid cardinal, got {}",
@@ -178,8 +186,8 @@ std::string ExtractionMethod::toString() const
             {
                 statistic_str = std::format("{}nd", my_order);
             }
-            else if (my_order == 3 ||
-                     (my_order > 20 && my_order != 13 && my_order % 10 == 3))
+            else if (my_order == 3 || (my_order > 20 && my_order % 100 != 13 &&
+                                       my_order % 10 == 3))
             {
                 statistic_str = std::format("{}rd", my_order);
             }
