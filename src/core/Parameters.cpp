@@ -3,7 +3,6 @@
 #include <pthread.h>
 
 #include <charconv>
-#include <functional>
 #include <iostream>
 #include <optional>
 #include <string>

@@ -403,7 +403,7 @@ TEST(ExtractionMethod, ComparesTheParsedValues)
     EXPECT_NE(ExtractionMethod::parse("3rd_moment"),
               ExtractionMethod::parse("4th_moment"));
 }
-/*
+
 // --- The parameter set ------------------------------------------------------
 
 /// @brief The defaults are those of the Python `Altx.__init__`: no `R`,
@@ -420,7 +420,7 @@ TEST(Parameters, DefaultsMatchPython)
     EXPECT_FALSE(parameters.save_input);
     EXPECT_FALSE(parameters.save_multiplied);
 }
-
+/*
 /// @brief The defaults validate to the one triplet `(9, 5, 1)`.
 TEST(Parameters, DefaultsValidateToOneTriplet)
 {

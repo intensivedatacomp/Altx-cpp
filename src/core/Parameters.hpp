@@ -46,10 +46,14 @@ private:
 class Parameters
 {
 public:
-    std::vector<int> window_lengths, law_dimensions, window_steps;
-    std::vector<ExtractionMethod> extraction_methods;
-    Device device;
-    bool save_laws, save_input, save_multiplied;
+    std::vector<int> window_lengths{};
+    std::vector<int> law_dimensions{5};
+    std::vector<int> window_steps{1};
+    std::vector<ExtractionMethod> extraction_methods{};
+    Device device = Device::Cpu;
+    bool save_laws = false;
+    bool save_input = false;
+    bool save_multiplied = false;
     bool operator==(const Parameters &other) const noexcept = default;
     std::vector<RLK> validate(std::size_t shortest_length) const;
 };
