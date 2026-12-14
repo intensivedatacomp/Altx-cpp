@@ -420,7 +420,7 @@ TEST(Parameters, DefaultsMatchPython)
     EXPECT_FALSE(parameters.save_input);
     EXPECT_FALSE(parameters.save_multiplied);
 }
-/*
+
 /// @brief The defaults validate to the one triplet `(9, 5, 1)`.
 TEST(Parameters, DefaultsValidateToOneTriplet)
 {
@@ -571,5 +571,5 @@ TEST(Parameters, ComparesEveryField)
     EXPECT_NE(base, altx::Parameters{.save_input = true});
     EXPECT_NE(base, altx::Parameters{.save_multiplied = true});
 }
-*/
+
 }  // namespace

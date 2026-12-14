@@ -208,6 +208,12 @@ std::string ExtractionMethod::toString() const
     }
 };
 
-std::vector<RLK> Parameters::validate(std::size_t shortest_length) const {}
+std::vector<RLK> Parameters::validate(std::size_t shortest_length) const
+{
+    std::vector<RLK> res =
+        broadcastRLK(window_lengths, law_dimensions, window_steps);
+    requireFitsLength(res, shortest_length);
+    return res;
+};
 
 }  // namespace altx
