@@ -3,6 +3,7 @@
 #include <pthread.h>
 
 #include <charconv>
+#include <functional>
 #include <iostream>
 #include <optional>
 #include <string>
@@ -91,13 +92,37 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
         quantile = quantile_value;
         std::size_t found_order = statistic_str.find("_");
         std::string_view order_str = statistic_str.substr(0, found_order - 2);
+        std::string_view ordinal_str = statistic_str.substr(found_order - 2, 2);
+        std::cout << "*" << statistic_str << "*" << ordinal_str << "*"
+                  << std::endl;
         auto [order_ptr, order_ec] = std::from_chars(
             order_str.data(), order_str.data() + order_str.size(), order);
 
         if (order_ec == std::errc() &&
             order_ptr == order_str.data() + order_str.size())
         {
-            stat = Statistic::Moment;
+            if (order <= 0)
+            {
+                throw ParameterError(std::format(
+                    "The order of the moment cannot be negative, got {}",
+                    order));
+            }
+            if ((order == 1 && ordinal_str != "st") ||
+                (order == 2 && ordinal_str != "nd") ||
+                (order == 3 && ordinal_str != "rd") ||
+                (order > 20 && order % 10 == 1 && order % 100 != 11 &&
+                 ordinal_str != "st") ||
+                (order > 20 && order % 10 == 2 && order % 100 != 12 &&
+                 ordinal_str != "nd") ||
+                (order > 20 && order % 10 == 3 && order % 100 != 13 &&
+                 ordinal_str != "rd") ||
+                (order > 20 && order % 10 != 1 && order % 10 != 2 &&
+                 order % 10 != 3 && ordinal_str != "th"))
+            {
+                throw ParameterError(std::format(
+                    "The order has to be given as a valid cardinal, got {}",
+                    statistic_str));
+            }
         }
         else
         {
@@ -106,6 +131,7 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
                             "converted to int.",
                             order_str));
         }
+        stat = Statistic::Moment;
     }
     else
     {
@@ -124,8 +150,55 @@ std::optional<double> ExtractionMethod::quantile() const noexcept
     return my_quantile;
 };
 
-std::string ExtractionMethod::toString() const {
+std::string ExtractionMethod::toString() const
+{
+    std::string statistic_str;
+    switch (my_statistic)
+    {
+        case Statistic::Mean:
+            statistic_str = "mean";
+            break;
+        case Statistic::MeanAll:
+            statistic_str = "mean_all";
+            break;
+        case Statistic::Variance:
+            statistic_str = "var";
+            break;
+        case Statistic::ExcessKurtosis:
+            statistic_str = "excess_kurtosis";
+            break;
+        case Statistic::Moment:
+            if (my_order == 1 ||
+                (my_order > 20 && my_order % 100 != 11 && my_order % 10 == 1))
+            {
+                statistic_str = std::format("{}st", my_order);
+            }
+            else if (my_order == 2 || (my_order > 20 && my_order % 100 != 12 &&
+                                       my_order % 10 == 2))
+            {
+                statistic_str = std::format("{}nd", my_order);
+            }
+            else if (my_order == 3 ||
+                     (my_order > 20 && my_order != 13 && my_order % 10 == 3))
+            {
+                statistic_str = std::format("{}rd", my_order);
+            }
+            else
+            {
+                statistic_str = std::format("{}th", my_order);
+            }
 
+            statistic_str += "_moment";
+            break;
+    }
+    if (my_quantile.has_value())
+    {
+        return std::format("{}:{}", statistic_str, my_quantile.value());
+    }
+    else
+    {
+        return statistic_str;
+    }
 };
 
 std::vector<RLK> Parameters::validate(std::size_t shortest_length) const {}
