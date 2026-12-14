@@ -8,7 +8,6 @@
 #include <charconv>
 #include <format>
 #include <optional>
-#include <random>
 #include <string>
 #include <vector>
 
@@ -19,15 +18,13 @@ namespace altx
 {
 
 /// The quantile the Python implementation assumes when none is given.
-static const double DEFAULT_QUANTILE = 0.05;
+constexpr double DEFAULT_QUANTILE = 0.05;
 
 ExtractionMethod::ExtractionMethod(Statistic stat,
                                    std::optional<double> quantile, int order)
-    : my_statistic(stat),
-      my_quantile(quantile),
-      my_order(order){
-
-      };
+    : my_statistic(stat), my_quantile(quantile), my_order(order)
+{
+}
 
 ExtractionMethod ExtractionMethod::parse(std::string_view method)
 {
@@ -97,7 +94,7 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
     else if (statistic_str.ends_with("_moment"))
     {
         quantile = quantile_value;
-        std::size_t found_order = statistic_str.find("_moment");
+        std::size_t found_order = statistic_str.size() - 7;
         if (found_order <= 2)
         {
             throw ParameterError(std::format(
@@ -115,13 +112,13 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
             if (order <= 0)
             {
                 throw ParameterError(std::format(
-                    "The order of the moment cannot be negative, got {}",
+                    "The order of the moment has to be positive, got {}",
                     order));
             }
             if (ordinal_str != get_ordinal_ending(order))
             {
                 throw ParameterError(std::format(
-                    "The order has to be given as a valid cardinal, got {}",
+                    "The order has to be given as a valid ordinal, got {}",
                     statistic_str));
             }
         }
@@ -140,18 +137,18 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
             std::format("Unknown extraction method {}", statistic_str));
     }
     return ExtractionMethod{stat, quantile, order};
-};
+}
 
-Statistic ExtractionMethod::statistic() const noexcept { return my_statistic; };
+Statistic ExtractionMethod::statistic() const noexcept { return my_statistic; }
 
-int ExtractionMethod::order() const noexcept { return my_order; };
+int ExtractionMethod::order() const noexcept { return my_order; }
 
 std::optional<double> ExtractionMethod::quantile() const noexcept
 {
     return my_quantile;
-};
+}
 
-std::string ExtractionMethod::get_ordinal_ending(int number) noexcept
+std::string_view ExtractionMethod::get_ordinal_ending(int number) noexcept
 {
     if (10 <= number && number <= 20)
     {
@@ -170,7 +167,7 @@ std::string ExtractionMethod::get_ordinal_ending(int number) noexcept
         return "rd";
     }
     return "th";
-};
+}
 
 std::string ExtractionMethod::toString() const
 {
@@ -202,7 +199,7 @@ std::string ExtractionMethod::toString() const
     {
         return statistic_str;
     }
-};
+}
 
 std::vector<RLK> Parameters::validate(std::size_t shortest_length) const
 {
@@ -220,6 +217,6 @@ std::vector<RLK> Parameters::validate(std::size_t shortest_length) const
         }
     }
     return res;
-};
+}
 
 }  // namespace altx

@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -77,7 +78,7 @@ public:
     ///   includes NaN and infinity; if `mean_all` is given a quantile; or if a
     ///   moment's order is not a positive `int` followed by an ordinal suffix.
     ///   The message names the offending text.
-    static ExtractionMethod parse(std::string_view method);
+    [[nodiscard]] static ExtractionMethod parse(std::string_view method);
     /// @brief The statistic this method computes.
     /// @return The statistic.
     Statistic statistic() const noexcept;
@@ -110,7 +111,14 @@ private:
     Statistic my_statistic;             ///< The statistic computed.
     std::optional<double> my_quantile;  ///< The quantile, absent for MeanAll.
     int my_order;                       ///< The moment order, or 0.
-    static std::string get_ordinal_ending(int number) noexcept;
+    /// @brief The English ordinal suffix of a positive number.
+    ///
+    /// The one place the rule lives: parse() compares against it and
+    /// toString() writes it, so the two cannot disagree.
+    /// @param number The number, at least 1.
+    /// @return `st`, `nd` or `rd` for a last digit of 1, 2 or 3, except when
+    ///   the last two digits are 11, 12 or 13; `th` otherwise.
+    static std::string_view get_ordinal_ending(int number) noexcept;
 };
 
 /// @brief Every parameter of a run, as a command line or a `/parameters`
@@ -153,7 +161,7 @@ public:
     /// @param shortest_length The length of the shortest instance.
     /// @return One triplet per position of the broadcast lists, in order.
     /// @throws altx::ParameterError if any rule is broken.
-    std::vector<RLK> validate(std::size_t shortest_length) const;
+    [[nodiscard]] std::vector<RLK> validate(std::size_t shortest_length) const;
 };
 
 }  // namespace altx
