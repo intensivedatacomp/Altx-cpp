@@ -14,7 +14,8 @@
 namespace altx
 {
 
-ExtractionMethod::ExtractionMethod(Statistic stat, double quantile, int order)
+ExtractionMethod::ExtractionMethod(Statistic stat,
+                                   std::optional<double> quantile, int order)
     : my_statistic(stat),
       my_quantile(quantile),
       my_order(order){
@@ -26,7 +27,8 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
     std::size_t found = method.find(":");
     Statistic stat;
     std::string_view statistic_str = method.substr(0, found);
-    double quantile = 0;
+    double quantile_value = 0;
+    std::optional<double> quantile;
     int order = 0;
     if (found != std::string::npos)
     {
@@ -34,11 +36,11 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
             method.substr(found + 1, method.size() - found);
         auto [ptr, ec] = std::from_chars(
             quantile_str.data(), quantile_str.data() + quantile_str.size(),
-            quantile);
+            quantile_value);
         if (ec == std::errc() &&
             ptr == quantile_str.data() + quantile_str.size())
         {
-            if (!(0 <= quantile && quantile <= 1))
+            if (!(0 <= quantile_value && quantile_value <= 1))
             {
                 throw ParameterError(std::format(
                     "The quantile value has to be in range [0, 1], but got {}.",
@@ -55,23 +57,31 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
     else
     {
         statistic_str = method;
-        quantile = 0.05;
+        quantile_value = 0.05;
     }
 
     if (statistic_str == "mean")
     {
         stat = Statistic::Mean;
+        quantile = quantile_value;
+    }
+    else if (statistic_str == "mean_all")
+    {
+        stat = Statistic::MeanAll;
     }
     else if (statistic_str == "var")
     {
         stat = Statistic::Variance;
+        quantile = quantile_value;
     }
     else if (statistic_str == "excess_kurtosis")
     {
         stat = Statistic::ExcessKurtosis;
+        quantile = quantile_value;
     }
     else if (statistic_str.ends_with("_moment"))
     {
+        quantile = quantile_value;
         std::size_t found_order = statistic_str.find("_");
         std::string_view order_str = statistic_str.substr(0, found_order - 2);
         auto [order_ptr, order_ec] = std::from_chars(

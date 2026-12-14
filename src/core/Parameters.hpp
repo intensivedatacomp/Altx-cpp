@@ -37,7 +37,7 @@ public:
     bool operator==(const ExtractionMethod &other) const noexcept = default;
 
 private:
-    ExtractionMethod(Statistic stat, double quantile, int order);
+    ExtractionMethod(Statistic stat, std::optional<double> quantile, int order);
     Statistic my_statistic;
     std::optional<double> my_quantile;
     int my_order;
