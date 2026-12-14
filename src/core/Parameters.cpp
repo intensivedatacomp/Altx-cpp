@@ -4,10 +4,11 @@
 
 #include "core/Parameters.hpp"
 
+#include <algorithm>
 #include <charconv>
 #include <format>
 #include <optional>
-#include <set>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -96,7 +97,7 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
     else if (statistic_str.ends_with("_moment"))
     {
         quantile = quantile_value;
-        std::size_t found_order = statistic_str.find("_");
+        std::size_t found_order = statistic_str.find("_moment");
         if (found_order <= 2)
         {
             throw ParameterError(std::format(
@@ -208,18 +209,14 @@ std::vector<RLK> Parameters::validate(std::size_t shortest_length) const
     std::vector<RLK> res =
         broadcastRLK(window_lengths, law_dimensions, window_steps);
     requireFitsLength(res, shortest_length);
-    std::set<std::string> used_methods;
-    for (std::size_t i = 0; i < extraction_methods.size(); i++)
+    for (std::vector<ExtractionMethod>::const_iterator it =
+             extraction_methods.begin();
+         it != extraction_methods.end(); it++)
     {
-        std::string ex_met_txt = extraction_methods[i].toString();
-        if (used_methods.find(ex_met_txt) != used_methods.end())
+        if (std::find(extraction_methods.begin(), it, *it) != it)
         {
-            throw ParameterError(
-                std::format("Extraction method {} is repeated.", ex_met_txt));
-        }
-        else
-        {
-            used_methods.insert(ex_met_txt);
+            throw ParameterError(std::format(
+                "Extraction method {} is repeated.", (*it).toString()));
         }
     }
     return res;
