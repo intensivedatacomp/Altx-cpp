@@ -227,6 +227,15 @@ TEST(DataSet, ReportsItsExtents)
     EXPECT_EQ(data.series().shape()[2], 5U);
 }
 
+/// @brief The longest instance is the padded width `T`, not the longest
+///   useful length: kernels index the series with `T` as the row stride.
+TEST(DataSet, MaxLengthIsThePaddedWidth)
+{
+    const DataSet data(patterned(2, 1, 5), {0, 1}, {3, 4});
+
+    EXPECT_EQ(data.maxLength(), 5U);
+}
+
 /// @brief The series are the block that was handed over, not a copy, and
 ///   every value inside the useful lengths is untouched.
 TEST(DataSet, TakesOverTheTensorWithoutCopying)
