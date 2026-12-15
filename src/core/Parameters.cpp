@@ -1,6 +1,10 @@
 /// @file
 /// @brief Out-of-line members of altx::ExtractionMethod and altx::Parameters,
-///   declared in Parameters.hpp.
+///   declared in Parameters.hpp, and the helpers only they use.
+///
+/// The helpers sit in an anonymous namespace: they are details of parsing and
+/// writing a method, not part of the interface, so the header does not show
+/// them and no other translation unit can reach them.
 
 #include "core/Parameters.hpp"
 
@@ -17,13 +21,23 @@
 namespace altx
 {
 
-constexpr std::string_view moment_sufix = "_moment";
+/// The tail of every moment's name, after the order and its ordinal suffix.
+constexpr std::string_view moment_suffix = "_moment";
 
 namespace
 {
 
 /// The quantile the Python implementation assumes when none is given.
 constexpr double DEFAULT_QUANTILE = 0.05;
+
+/// @brief The English ordinal suffix of a positive number.
+///
+/// The one place the rule lives: parse() compares against it and toString()
+/// writes it, so the two cannot disagree.
+/// @param number The number, at least 1.
+/// @return `st`, `nd` or `rd` for a last digit of 1, 2 or 3, except when the
+///   last two digits are 11, 12 or 13; `th` otherwise. A view of a string
+///   literal, so it never dangles.
 std::string_view ordinalSuffix(int number) noexcept
 {
     if (10 <= number && number <= 20)
@@ -116,10 +130,15 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
         stat = Statistic::ExcessKurtosis;
         quantile = quantile_value;
     }
-    else if (statistic_str.ends_with(moment_sufix))
+    else if (statistic_str.ends_with(moment_suffix))
     {
         quantile = quantile_value;
-        std::size_t found_order = statistic_str.size() - moment_sufix.size();
+        // The name is `<digits><suffix>_moment`, the suffix two letters, so
+        // the order and its suffix are cut from the end, where the position is
+        // known, rather than found by searching. ends_with() above guarantees
+        // the subtraction cannot wrap; the check below needs at least one
+        // digit before the suffix.
+        std::size_t found_order = statistic_str.size() - moment_suffix.size();
         if (found_order <= 2)
         {
             throw ParameterError(std::format(
@@ -214,6 +233,9 @@ std::vector<RLK> Parameters::validate(std::size_t shortest_length) const
              extraction_methods.begin();
          it != extraction_methods.end(); ++it)
     {
+        // Search only the methods before this one, with operator==: a repeat
+        // is a repeat of the parsed values, whatever the spelling. Quadratic,
+        // but the list is a handful of command line options.
         if (std::find(extraction_methods.begin(), it, *it) != it)
         {
             throw ParameterError(std::format(

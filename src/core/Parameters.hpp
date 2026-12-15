@@ -111,13 +111,6 @@ private:
     Statistic my_statistic;             ///< The statistic computed.
     std::optional<double> my_quantile;  ///< The quantile, absent for MeanAll.
     int my_order;                       ///< The moment order, or 0.
-    /// @brief The English ordinal suffix of a positive number.
-    ///
-    /// The one place the rule lives: parse() compares against it and
-    /// toString() writes it, so the two cannot disagree.
-    /// @param number The number, at least 1.
-    /// @return `st`, `nd` or `rd` for a last digit of 1, 2 or 3, except when
-    ///   the last two digits are 11, 12 or 13; `th` otherwise.
 };
 
 /// @brief Every parameter of a run, as a command line or a `/parameters`
