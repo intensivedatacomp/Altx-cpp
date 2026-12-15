@@ -72,26 +72,26 @@ public:
         }
         if (my_series.shape()[1] == 0)
         {
-            throw ParameterError(std::format(
+            throw Error(std::format(
                 "The number of features cannot be 0 for a time series."));
         }
         if (my_series.shape()[2] == 0)
         {
-            throw ParameterError(
+            throw Error(
                 std::format("The length of a time series cannot be 0."));
         }
         if (my_series.shape()[0] != my_classes.size())
         {
-            throw ParameterError(
+            throw Error(
                 std::format("The number of instances in series is {}; however "
-                            "only {} classes were given.",
+                            "{} classes were given.",
                             my_series.shape()[0], my_classes.size()));
         }
         if (my_series.shape()[0] != my_lengths.size())
         {
-            throw ParameterError(
+            throw Error(
                 std::format("The number of instances in series is {}; however "
-                            "only {} lengths were given.",
+                            "{} lengths were given.",
                             my_series.shape()[0], my_lengths.size()));
         }
         for (std::size_t i = 0; i < my_lengths.size(); ++i)
