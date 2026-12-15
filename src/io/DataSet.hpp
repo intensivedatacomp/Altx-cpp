@@ -41,6 +41,16 @@ public:
                 "The rank of the series Tensor must be 3, but got {}.",
                 my_series.rank()));
         }
+        if (my_series.shape()[1] == 0)
+        {
+            throw ParameterError(std::format(
+                "The number of features cannot be 0 for a time series."));
+        }
+        if (my_series.shape()[2] == 0)
+        {
+            throw ParameterError(
+                std::format("The length of a time series cannot be 0."));
+        }
         for (std::size_t i = 0; i < my_series.shape()[0]; ++i)
         {
             for (std::size_t j = 0; j < my_series.shape()[1]; ++j)
