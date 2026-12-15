@@ -43,6 +43,7 @@
 #include <vector>
 
 #include "core/Exceptions.hpp"
+#include "core/Real.hpp"
 
 namespace altx
 {

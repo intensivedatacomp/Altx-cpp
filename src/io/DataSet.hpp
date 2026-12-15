@@ -15,20 +15,16 @@
 #include <cstddef>
 #include <cstdint>
 #include <format>
-#include <iostream>
 #include <set>
 #include <utility>
 #include <vector>
 
 #include "core/Exceptions.hpp"
+#include "core/Real.hpp"
 #include "core/Tensor.hpp"
 
 namespace altx
 {
-
-/// @brief The scalar type of the algorithm, `double` or `float`, chosen at
-///   configure time by `ALTX_SCALAR` (DevelopmentPlan.md, "Scalar type").
-using Real = ALTX_SCALAR;
 
 namespace io
 {
