@@ -2124,6 +2124,28 @@ per method, with the same defaulting rule.
 > writes back. This is a deliberate divergence and it cannot affect the round-trip comparison,
 > since each fixture run parses its methods once.
 
+The spelling is parsed in `core/`, not in `apps/`, because `/parameters` records the same text and
+a reader must rebuild the methods from it. `altx::ExtractionMethod::parse` is the only way to make
+one, so, as with `RLK`, a method that exists is valid. `toString()` is its exact inverse: the
+quantile is always written out and keeps full precision. The rules, pinned by
+`tests/unit/test_parameters.cpp`:
+
+- The names are `mean`, `var`, `excess_kurtosis`, `<n>th_moment` and `mean_all`. They are
+  case-sensitive, as in Python. A moment's order `n` is a positive `int`, written as digits before
+  an ordinal suffix, and `toString()` writes the correct English ordinal (`1st`, `2nd`, `11th`).
+  Python reads `method[:-9]` and never checks the suffix.
+- A quantile must be a number in `[0, 1]` with nothing around it. NaN and infinity are rejected,
+  in line with the numerical policy.
+- **`mean_all:<q>` is rejected.** Python accepts the quantile, computes it and ignores it. This is
+  the rejecting-earlier kind of divergence.
+- **A repeated method is rejected by `Parameters::validate()`**, after defaulting, so `mean` and
+  `mean:0.05` are a repeat. The reason is the same as for a repeated triplet: duplicate columns
+  under one header. An empty list is valid, because `train` needs no methods.
+
+`Parameters` is an aggregate whose defaults are Python's (`R` empty, `L = {5}`, `K = {1}`), so
+tests and readers build it with designated initialisers. `validate(shortest_length)` is `const`
+and *returns* the broadcast triplets. It never writes them back.
+
 ## Storing tensors
 Since for MPI and HIP the values has to be stored in a way that a raw pointer should be available for the data. Also the row-major order of the data should be consistent.
 

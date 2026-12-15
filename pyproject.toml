@@ -53,14 +53,18 @@ convention = "numpy"
 
 [tool.codespell]
 
-# Nothing needs excusing yet. When something does, add
+# Words that are not typos here, as
 #
 #     ignore-words-list = "<word>,<word>"
 #
 # -- comma-separated, lowercase, each entry earning a comment, since an
 # unexplained one is indistinguishable from a typo someone gave up on. The key
-# is absent rather than set to "" because codespell renders it as a bare `-L`
-# and argparse then rejects its own command line.
+# must never be set to "": codespell renders that as a bare `-L` and argparse
+# then rejects its own command line; remove it instead.
+#
+#   nd  The ordinal suffix of `2nd_moment`, matched and written on its own in
+#       src/core/Parameters.cpp; codespell reads it as a typo for "and".
+ignore-words-list = "nd"
 #
 # Expect the mathematical vocabulary to need this as `src/` grows: codespell
 # corrects on edit distance, and short domain names are what it mistakes for
