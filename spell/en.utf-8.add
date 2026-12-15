@@ -149,3 +149,4 @@ NonFiniteError
 UEA
 typedef
 lvalue
+patternAt
