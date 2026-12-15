@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 #include "core/Tensor.hpp"
@@ -18,15 +19,17 @@ namespace io
 class DataSet
 {
 public:
-    DataSet(Tensor<Real> series, std::vector<std::int32_t> classes,
+    DataSet(Tensor<Real> &&series, std::vector<std::int32_t> classes,
             std::vector<std::int32_t> lengths)
-        : my_series(std::move(series)), my_classes(classes), my_lengths(lengths)
+        : my_series(std::move(series)),
+          my_classes(std::move(classes)),
+          my_lengths(std::move(lengths))
     {
     }
     DataSet(Tensor<Real> series, std::vector<std::int32_t> classes)
-        : my_series(std::move(series)), my_classes(classes)
+        : DataSet(std::move(series), std::move(classes),
+                  makeLengthVector(series))
     {
-        my_lengths.assign(classes.size(), my_series.shape()[2]);
     }
     DataSet(const DataSet &) = delete;
     DataSet &operator=(const DataSet &) = delete;
@@ -50,6 +53,17 @@ private:
     Tensor<Real> my_series;
     std::vector<std::int32_t> my_classes;
     std::vector<std::int32_t> my_lengths;
+    static std::vector<std::int32_t> makeLengthVector(
+        const Tensor<Real> &series)
+    {
+        std::vector<std::int32_t> length;
+        if (series.rank() == 3)
+        {
+            length.assign(series.shape()[0],
+                          static_cast<std::int32_t>(series.shape()[2]));
+        }
+        return length;
+    };
 };
 
 }  // namespace io
