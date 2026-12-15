@@ -29,11 +29,6 @@ namespace altx
 namespace io
 {
 
-/// @brief A quiet NaN of the build's scalar type.
-constexpr Real nan_value = std::numeric_limits<Real>::quiet_NaN();
-/// @brief Positive infinity of the build's scalar type.
-constexpr Real infinity = std::numeric_limits<Real>::infinity();
-
 /// @brief A set of instances: padded series, a class label and a useful length
 ///   for each.
 ///
@@ -126,8 +121,7 @@ public:
                 for (std::size_t k = 0;
                      k < static_cast<std::size_t>(my_lengths[i]); ++k)
                 {
-                    if (std::isnan(my_series.at(i, j, k)) ||
-                        std::isinf(my_series.at(i, j, k)))
+                    if (!std::isfinite(my_series.at(i, j, k)))
                     {
                         throw NonFiniteError(i, j, k);
                     }
