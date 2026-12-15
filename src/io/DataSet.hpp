@@ -52,7 +52,8 @@ public:
                 for (std::size_t k = 0;
                      k < static_cast<std::size_t>(my_lengths[i]); ++k)
                 {
-                    if (std::isnan(my_series.at(i, j, k)))
+                    if (std::isnan(my_series.at(i, j, k)) ||
+                        std::isinf(my_series.at(i, j, k)))
                     {
                         throw NonFiniteError(i, j, k);
                     }
