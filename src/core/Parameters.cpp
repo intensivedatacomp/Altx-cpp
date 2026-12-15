@@ -138,15 +138,16 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
         // known, rather than found by searching. ends_with() above guarantees
         // the subtraction cannot wrap; the check below needs at least one
         // digit before the suffix.
-        std::size_t found_order = statistic_str.size() - moment_suffix.size();
-        if (found_order <= 2)
+        std::size_t suffix_start = statistic_str.size() - moment_suffix.size();
+        if (suffix_start <= 2)
         {
             throw ParameterError(std::format(
                 "The format of the extraction method \"{}\" is incorrect",
                 statistic_str));
         }
-        std::string_view order_str = statistic_str.substr(0, found_order - 2);
-        std::string_view ordinal_str = statistic_str.substr(found_order - 2, 2);
+        std::string_view order_str = statistic_str.substr(0, suffix_start - 2);
+        std::string_view ordinal_str =
+            statistic_str.substr(suffix_start - 2, 2);
         auto [order_ptr, order_ec] = std::from_chars(
             order_str.data(), order_str.data() + order_str.size(), order);
 
@@ -178,7 +179,7 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
     else
     {
         throw ParameterError(
-            std::format("Unknown extraction method {}.", statistic_str));
+            std::format("Unknown extraction method \"{}\".", statistic_str));
     }
     return ExtractionMethod{stat, quantile, order};
 }
@@ -210,8 +211,8 @@ std::string ExtractionMethod::toString() const
             statistic_str = "excess_kurtosis";
             break;
         case Statistic::Moment:
-            statistic_str =
-                std::format("{}{}_moment", my_order, ordinalSuffix(my_order));
+            statistic_str = std::format("{}{}{}", my_order,
+                                        ordinalSuffix(my_order), moment_suffix);
             break;
     }
     if (my_quantile.has_value())
