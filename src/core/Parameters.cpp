@@ -212,12 +212,12 @@ std::vector<RLK> Parameters::validate(std::size_t shortest_length) const
     requireFitsLength(res, shortest_length);
     for (std::vector<ExtractionMethod>::const_iterator it =
              extraction_methods.begin();
-         it != extraction_methods.end(); it++)
+         it != extraction_methods.end(); ++it)
     {
         if (std::find(extraction_methods.begin(), it, *it) != it)
         {
             throw ParameterError(std::format(
-                "Extraction method {} is repeated.", (*it).toString()));
+                "Extraction method {} is repeated.", it->toString()));
         }
     }
     return res;
