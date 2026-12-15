@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <format>
+#include <limits>
 #include <set>
 #include <span>
 #include <utility>
@@ -73,7 +74,7 @@ public:
         if (my_series.shape()[1] == 0)
         {
             throw Error(std::format(
-                "The number of features cannot be 0 for a time series."));
+                "The number of channels cannot be 0 for a time series."));
         }
         if (my_series.shape()[2] == 0)
         {
@@ -111,7 +112,7 @@ public:
                 for (std::size_t k = static_cast<std::size_t>(my_lengths[i]);
                      k < my_series.shape()[2]; ++k)
                 {
-                    my_series.at(i, j, k) = 0U;
+                    my_series(i, j, k) = Real{0};
                 }
             }
         }
@@ -122,7 +123,7 @@ public:
                 for (std::size_t k = 0;
                      k < static_cast<std::size_t>(my_lengths[i]); ++k)
                 {
-                    if (!std::isfinite(my_series.at(i, j, k)))
+                    if (!std::isfinite(my_series(i, j, k)))
                     {
                         throw NonFiniteError(i, j, k);
                     }
@@ -227,13 +228,14 @@ private:
         const Tensor<Real> &series)
     {
         std::vector<std::int32_t> length;
-        if (series.rank() == 3)
+        if (series.rank() == 3 &&
+            series.shape()[2] < std::numeric_limits<std::int32_t>::max())
         {
             length.assign(series.shape()[0],
                           static_cast<std::int32_t>(series.shape()[2]));
         }
         return length;
-    };
+    }
 };
 
 }  // namespace io
