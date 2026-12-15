@@ -118,7 +118,6 @@ private:
     /// @param number The number, at least 1.
     /// @return `st`, `nd` or `rd` for a last digit of 1, 2 or 3, except when
     ///   the last two digits are 11, 12 or 13; `th` otherwise.
-    static std::string_view get_ordinal_ending(int number) noexcept;
 };
 
 /// @brief Every parameter of a run, as a command line or a `/parameters`

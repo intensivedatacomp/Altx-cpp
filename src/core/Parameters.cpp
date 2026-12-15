@@ -17,9 +17,34 @@
 namespace altx
 {
 
+constexpr std::string_view moment_sufix = "_moment";
+
+namespace
+{
+
 /// The quantile the Python implementation assumes when none is given.
 constexpr double DEFAULT_QUANTILE = 0.05;
-
+std::string_view ordinalSuffix(int number) noexcept
+{
+    if (10 <= number && number <= 20)
+    {
+        return "th";
+    }
+    if (number == 1 || (number % 10 == 1 && number % 100 != 11))
+    {
+        return "st";
+    }
+    else if (number == 2 || (number % 10 == 2 && number % 100 != 12))
+    {
+        return "nd";
+    }
+    else if (number == 3 || (number % 10 == 3 && number % 100 != 13))
+    {
+        return "rd";
+    }
+    return "th";
+}
+}  // namespace
 ExtractionMethod::ExtractionMethod(Statistic stat,
                                    std::optional<double> quantile, int order)
     : my_statistic(stat), my_quantile(quantile), my_order(order)
@@ -91,10 +116,10 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
         stat = Statistic::ExcessKurtosis;
         quantile = quantile_value;
     }
-    else if (statistic_str.ends_with("_moment"))
+    else if (statistic_str.ends_with(moment_sufix))
     {
         quantile = quantile_value;
-        std::size_t found_order = statistic_str.size() - 7;
+        std::size_t found_order = statistic_str.size() - moment_sufix.size();
         if (found_order <= 2)
         {
             throw ParameterError(std::format(
@@ -115,7 +140,7 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
                     "The order of the moment has to be positive, got {}",
                     order));
             }
-            if (ordinal_str != get_ordinal_ending(order))
+            if (ordinal_str != ordinalSuffix(order))
             {
                 throw ParameterError(std::format(
                     "The order has to be given as a valid ordinal, got {}",
@@ -134,7 +159,7 @@ ExtractionMethod ExtractionMethod::parse(std::string_view method)
     else
     {
         throw ParameterError(
-            std::format("Unknown extraction method {}", statistic_str));
+            std::format("Unknown extraction method {}.", statistic_str));
     }
     return ExtractionMethod{stat, quantile, order};
 }
@@ -146,27 +171,6 @@ int ExtractionMethod::order() const noexcept { return my_order; }
 std::optional<double> ExtractionMethod::quantile() const noexcept
 {
     return my_quantile;
-}
-
-std::string_view ExtractionMethod::get_ordinal_ending(int number) noexcept
-{
-    if (10 <= number && number <= 20)
-    {
-        return "th";
-    }
-    if (number == 1 || (number % 10 == 1 && number % 100 != 11))
-    {
-        return "st";
-    }
-    else if (number == 2 || (number % 10 == 2 && number % 100 != 12))
-    {
-        return "nd";
-    }
-    else if (number == 3 || (number % 10 == 3 && number % 100 != 13))
-    {
-        return "rd";
-    }
-    return "th";
 }
 
 std::string ExtractionMethod::toString() const
@@ -187,8 +191,8 @@ std::string ExtractionMethod::toString() const
             statistic_str = "excess_kurtosis";
             break;
         case Statistic::Moment:
-            statistic_str = std::format("{}{}_moment", my_order,
-                                        get_ordinal_ending(my_order));
+            statistic_str =
+                std::format("{}{}_moment", my_order, ordinalSuffix(my_order));
             break;
     }
     if (my_quantile.has_value())
