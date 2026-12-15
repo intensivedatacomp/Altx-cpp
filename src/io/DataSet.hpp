@@ -23,6 +23,15 @@ public:
     DataSet &operator=(const DataSet &) = delete;
     DataSet(DataSet &&other) noexcept = default;
     DataSet &operator=(DataSet &&other) noexcept = default;
+
+    const Tensor<Real> &series() const noexcept;
+    std::span<const std::int32_t> classes() const noexcept;
+    std::span<const std::int32_t> lengths() const noexcept;
+    std::size_t instances() const noexcept;
+    std::size_t channels() const noexcept;
+    std::size_t maxLength() const noexcept;
+    std::size_t shortestLength() const noexcept;
+    std::vector<std::int32_t> classLabels() const;
 };
 
 }  // namespace io
