@@ -194,8 +194,7 @@ public:
         {
             return my_series.shape()[2];
         }
-        return static_cast<std::size_t>(
-            *std::max_element(my_lengths.begin(), my_lengths.end()));
+        return my_series.shape()[2];
     }
     /// @brief The shortest useful length, which `Parameters::validate()`
     ///   checks every window against.
