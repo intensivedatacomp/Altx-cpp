@@ -21,11 +21,10 @@
 namespace altx
 {
 
-/// The tail of every moment's name, after the order and its ordinal suffix.
-constexpr std::string_view moment_suffix = "_moment";
-
 namespace
 {
+/// The tail of every moment's name, after the order and its ordinal suffix.
+constexpr std::string_view moment_suffix = "_moment";
 
 /// The quantile the Python implementation assumes when none is given.
 constexpr double DEFAULT_QUANTILE = 0.05;
