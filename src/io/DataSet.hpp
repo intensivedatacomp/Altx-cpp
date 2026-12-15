@@ -35,7 +35,6 @@ public:
                 for (std::size_t k = static_cast<std::size_t>(my_lengths[i]);
                      k < my_series.shape()[2]; ++k)
                 {
-                    std::cout << i << "*" << j << "*" << k << std::endl;
                     my_series.at(i, j, k) = 0U;
                 }
             }
@@ -64,11 +63,19 @@ public:
     std::size_t channels() const noexcept { return my_series.shape()[1]; }
     std::size_t maxLength() const noexcept
     {
+        if (my_lengths.empty())
+        {
+            return my_series.shape()[2];
+        }
         return static_cast<std::size_t>(
             *std::max_element(my_lengths.begin(), my_lengths.end()));
     }
     std::size_t shortestLength() const noexcept
     {
+        if (my_lengths.empty())
+        {
+            return 0U;
+        }
         return static_cast<std::size_t>(
             *std::min_element(my_lengths.begin(), my_lengths.end()));
     }
