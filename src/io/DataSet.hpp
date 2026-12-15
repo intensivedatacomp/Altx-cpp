@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -57,7 +58,14 @@ public:
         return static_cast<std::size_t>(
             *std::min_element(my_lengths.begin(), my_lengths.end()));
     }
-    std::vector<std::int32_t> classLabels() const {}
+    std::vector<std::int32_t> classLabels() const
+    {
+        std::set<std::int32_t> unique_labels(my_classes.begin(),
+                                             my_classes.end());
+        std::vector<std::int32_t> ret(unique_labels.begin(),
+                                      unique_labels.end());
+        return ret;
+    }
 
 private:
     Tensor<Real> my_series;
