@@ -58,6 +58,13 @@ public:
                             "only {} classes were given.",
                             my_series.shape()[0], my_classes.size()));
         }
+        if (my_series.shape()[0] != my_lengths.size())
+        {
+            throw ParameterError(
+                std::format("The number of instances in series is {}; however "
+                            "only {} lengths were given.",
+                            my_series.shape()[0], my_lengths.size()));
+        }
         for (std::size_t i = 0; i < my_series.shape()[0]; ++i)
         {
             for (std::size_t j = 0; j < my_series.shape()[1]; ++j)
