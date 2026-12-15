@@ -52,7 +52,11 @@ public:
         return static_cast<std::size_t>(
             *std::max_element(my_lengths.begin(), my_lengths.end()));
     }
-    std::size_t shortestLength() const noexcept {}
+    std::size_t shortestLength() const noexcept
+    {
+        return static_cast<std::size_t>(
+            *std::min_element(my_lengths.begin(), my_lengths.end()));
+    }
     std::vector<std::int32_t> classLabels() const {}
 
 private:
