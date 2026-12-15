@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <iostream>
 #include <set>
 #include <utility>
@@ -34,6 +35,12 @@ public:
           my_classes(std::move(classes)),
           my_lengths(std::move(lengths))
     {
+        if (my_series.rank() != 3)
+        {
+            throw ParameterError(std::format(
+                "The rank of the series Tensor must be 3, but got {}.",
+                my_series.rank()));
+        }
         for (std::size_t i = 0; i < my_series.shape()[0]; ++i)
         {
             for (std::size_t j = 0; j < my_series.shape()[1]; ++j)
