@@ -65,6 +65,16 @@ public:
                             "only {} lengths were given.",
                             my_series.shape()[0], my_lengths.size()));
         }
+        for (std::size_t i = 0; i < my_lengths.size(); ++i)
+        {
+            if (my_lengths[i] < 1 ||
+                static_cast<std::size_t>(my_lengths[i]) > my_series.shape()[2])
+            {
+                throw ParameterError(
+                    std::format("The lengths must be in range [1, {}], got {}",
+                                my_series.shape()[2], my_lengths[i]));
+            }
+        }
         for (std::size_t i = 0; i < my_series.shape()[0]; ++i)
         {
             for (std::size_t j = 0; j < my_series.shape()[1]; ++j)
