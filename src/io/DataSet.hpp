@@ -37,8 +37,14 @@ public:
     DataSet &operator=(DataSet &&other) noexcept = default;
 
     const Tensor<Real> &series() const noexcept { return my_series; }
-    std::span<const std::int32_t> classes() const noexcept {}
-    std::span<const std::int32_t> lengths() const noexcept {}
+    std::span<const std::int32_t> classes() const noexcept
+    {
+        return my_classes;
+    }
+    std::span<const std::int32_t> lengths() const noexcept
+    {
+        return my_lengths;
+    }
     std::size_t instances() const noexcept { return my_series.shape()[0]; }
     std::size_t channels() const noexcept { return my_series.shape()[1]; }
     std::size_t maxLength() const noexcept
