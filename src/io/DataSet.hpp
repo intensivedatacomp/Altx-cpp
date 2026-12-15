@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
@@ -8,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/Exceptions.hpp"
 #include "core/Tensor.hpp"
 
 namespace altx
@@ -17,6 +19,11 @@ using Real = ALTX_SCALAR;
 
 namespace io
 {
+
+/// @brief A quiet NaN of the build's scalar type.
+constexpr Real nan_value = std::numeric_limits<Real>::quiet_NaN();
+/// @brief Positive infinity of the build's scalar type.
+constexpr Real infinity = std::numeric_limits<Real>::infinity();
 
 class DataSet
 {
@@ -31,11 +38,24 @@ public:
         {
             for (std::size_t j = 0; j < my_series.shape()[1]; ++j)
             {
-                std::cout << my_lengths[i] << std::endl;
                 for (std::size_t k = static_cast<std::size_t>(my_lengths[i]);
                      k < my_series.shape()[2]; ++k)
                 {
                     my_series.at(i, j, k) = 0U;
+                }
+            }
+        }
+        for (std::size_t i = 0; i < my_series.shape()[0]; ++i)
+        {
+            for (std::size_t j = 0; j < my_series.shape()[1]; ++j)
+            {
+                for (std::size_t k = 0;
+                     k < static_cast<std::size_t>(my_lengths[i]); ++k)
+                {
+                    if (std::isnan(my_series.at(i, j, k)))
+                    {
+                        throw NonFiniteError(i, j, k);
+                    }
                 }
             }
         }
