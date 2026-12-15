@@ -85,6 +85,40 @@ scripts/ci/docs.sh              # inside dev-cpu, which has doxygen and graphviz
 An undocumented function or a `@param` naming an argument that does not exist fails this, which is
 why it is also the `pre-push` hook and why the same script is what CI runs.
 
+### Checking and debugging from the host
+
+To build and test without entering the container, run as your own user so that `build/` stays
+yours. Configure inside the container too: `.clangd` reads `build/cpu-omp-debug`, and a
+host-configured build directory has host paths that break both clangd and a later configure.
+
+```bash
+docker run --rm --entrypoint bash --user $(id -u):$(id -g) -v $PWD:/workspace -w /workspace \
+    ghcr.io/intensivedatacomp/altx-cpp/dev-cpu:edge -c \
+    'cmake --build --preset cpu-omp-debug && ctest --preset cpu-omp-debug'
+```
+
+`gdb` is in `dev-cpu`, with the libstdc++ pretty-printers. It needs `ptrace`, and AddressSanitizer
+needs gdb to be able to disable address randomisation, so add the two security options:
+
+```bash
+docker run --rm -it --cap-add=SYS_PTRACE --security-opt seccomp=unconfined \
+    --user $(id -u):$(id -g) -v $PWD:/workspace -w /workspace \
+    --entrypoint bash ghcr.io/intensivedatacomp/altx-cpp/dev-cpu:edge
+gdb --args build/cpu-omp-debug/tests/altx_unit_tests --gtest_filter='DataSet.*'
+```
+
+Useful commands inside gdb:
+
+```gdb
+break DataSet.hpp:27           # stop at a line; `catch throw` stops at any throw
+run
+info args                      # parameters; `info locals` for locals
+print my_lengths               # a std::vector prints its elements
+print my_series.my_data[0]@12  # the first 12 elements of a raw block
+up                             # the caller's frame; `bt` for the whole stack
+break __sanitizer::Die         # set before `run`: stop where a sanitizer aborts
+```
+
 ## Contributing
 
 Install the git hooks once per clone. Formatting, linting, typing and spelling are then checked on

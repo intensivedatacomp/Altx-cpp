@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <iostream>
 #include <set>
 #include <utility>
 #include <vector>
@@ -26,6 +27,19 @@ public:
           my_classes(std::move(classes)),
           my_lengths(std::move(lengths))
     {
+        for (std::size_t i = 0; i < my_series.shape()[0]; ++i)
+        {
+            for (std::size_t j = 0; j < my_series.shape()[1]; ++j)
+            {
+                std::cout << my_lengths[i] << std::endl;
+                for (std::size_t k = static_cast<std::size_t>(my_lengths[i]);
+                     k < my_series.shape()[2]; ++k)
+                {
+                    std::cout << i << "*" << j << "*" << k << std::endl;
+                    my_series.at(i, j, k) = 0U;
+                }
+            }
+        }
     }
     DataSet(Tensor<Real> series, std::vector<std::int32_t> classes)
         : DataSet(std::move(series), std::move(classes),
