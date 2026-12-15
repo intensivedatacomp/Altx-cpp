@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <format>
 #include <set>
+#include <span>
 #include <utility>
 #include <vector>
 
