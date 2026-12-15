@@ -20,6 +20,7 @@ add_executable(
     unit/test_tensor.cpp
     unit/test_rlk.cpp
     unit/test_parameters.cpp
+    unit/test_dataset.cpp
 )
 
 target_link_libraries(
