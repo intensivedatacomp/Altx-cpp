@@ -179,14 +179,7 @@ public:
     std::size_t channels() const noexcept { return my_series.shape()[1]; }
     /// @brief The padded width of the series.
     /// @return `T`, the third extent of series(), at least 1.
-    std::size_t maxLength() const noexcept
-    {
-        if (my_lengths.empty())
-        {
-            return my_series.shape()[2];
-        }
-        return my_series.shape()[2];
-    }
+    std::size_t maxLength() const noexcept { return my_series.shape()[2]; }
     /// @brief The shortest useful length, which `Parameters::validate()`
     ///   checks every window against.
     /// @return The minimum of lengths(); 0 for an empty slice.
