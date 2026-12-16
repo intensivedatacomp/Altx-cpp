@@ -1,3 +1,12 @@
+/// @file
+/// @brief The scalar type of the algorithm, altx::Real.
+///
+/// One typedef, chosen at configure time, so exactly one instantiation exists
+/// per binary; only the BLAS wrapper is templated on the scalar type
+/// (DevelopmentPlan.md, "Scalar type"). It lives in `core/` because every
+/// layer -- `io/`, `backend/`, `dist/` -- needs it, and `core/` depends on
+/// none of them.
+
 #pragma once
 
 namespace altx

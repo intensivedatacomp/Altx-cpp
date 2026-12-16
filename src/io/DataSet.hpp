@@ -1,6 +1,5 @@
 /// @file
-/// @brief The in-memory data set: altx::io::DataSet, and the scalar type
-///   altx::Real.
+/// @brief The in-memory data set: altx::io::DataSet.
 ///
 /// A DataSet holds what `/data/train` or `/data/test` of an ALTX file holds --
 /// padded series, one class label and one useful length per instance -- with
@@ -54,7 +53,7 @@ public:
     /// @param classes The class label of each instance; any `int32`.
     /// @param lengths The useful length of each instance, in `[1, T]`;
     ///   samples beyond it are padding.
-    /// @throws altx::ParameterError If the rank is not 3, `m` or `T` is 0,
+    /// @throws altx::Error If the rank is not 3, `m` or `T` is 0,
     ///   the number of classes or lengths differs from `tau`, or a length lies
     ///   outside `[1, T]`.
     /// @throws altx::NonFiniteError If a NaN or an infinity lies inside a
@@ -67,7 +66,7 @@ public:
     {
         if (my_series.rank() != 3)
         {
-            throw ParameterError(std::format(
+            throw Error(std::format(
                 "The rank of the series Tensor must be 3, but got {}.",
                 my_series.rank()));
         }
@@ -100,7 +99,7 @@ public:
             if (my_lengths[i] < 1 ||
                 static_cast<std::size_t>(my_lengths[i]) > my_series.shape()[2])
             {
-                throw ParameterError(
+                throw Error(
                     std::format("The lengths must be in range [1, {}], got {}",
                                 my_series.shape()[2], my_lengths[i]));
             }
@@ -135,7 +134,7 @@ public:
     ///   the full width `T`, as Python's `train_length=None` does.
     /// @param series The `(tau, m, T)` series; moved in.
     /// @param classes The class label of each instance.
-    /// @throws altx::ParameterError As for the three-argument constructor.
+    /// @throws altx::Error As for the three-argument constructor.
     /// @throws altx::NonFiniteError As for the three-argument constructor.
     DataSet(Tensor<Real> series, std::vector<std::int32_t> classes)
         : DataSet(std::move(series), std::move(classes),
