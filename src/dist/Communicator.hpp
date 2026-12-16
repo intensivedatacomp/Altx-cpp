@@ -3,9 +3,11 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <format>
 #include <span>
 #include <vector>
 
+#include "core/Exceptions.hpp"
 #include "core/Real.hpp"
 
 namespace altx
@@ -24,6 +26,16 @@ public:
 
 inline IndexRange blockRange(std::size_t total, int rank, int size)
 {
+    if (size < 1)
+    {
+        throw ParameterError(
+            std::format("There must be at least 1 rank, got {}.", size));
+    }
+    if (rank < 0 || rank > size - 1)
+    {
+        throw ParameterError(std::format(
+            "The rank must be in range [0, {}), got {}.", size, rank));
+    }
     std::size_t size_pos = static_cast<std::size_t>(size);
     std::size_t rank_pos = static_cast<std::size_t>(rank);
     std::size_t min_length = total / size_pos;
