@@ -458,6 +458,15 @@ TEST(DataSet, RejectsATensorOfAnotherRank)
     EXPECT_NE(rejectionOf(Series{2, 1, 1, 5}, {0, 1}, {5, 5}), "");
 }
 
+/// @brief The two-argument form rejects another rank too, rather than reading
+///   a third extent that does not exist to build the default lengths.
+TEST(DataSet, RejectsAnotherRankWithoutLengths)
+{
+    EXPECT_THROW(DataSet(Series{}, {}), altx::Error);
+    EXPECT_THROW(DataSet(Series{2, 5}, {0, 1}), altx::Error);
+    EXPECT_THROW(DataSet(Series{2, 1, 1, 5}, {0, 1}), altx::Error);
+}
+
 /// @brief Instances may be absent, but channels and samples may not.
 TEST(DataSet, RejectsAnEmptyChannelOrTimeAxis)
 {
