@@ -22,8 +22,26 @@ public:
     std::size_t size() const noexcept { return end - begin; }
 };
 
-inline IndexRange blockRange(std::size_t total, int rank, int size) {}
-
+inline IndexRange blockRange(std::size_t total, int rank, int size)
+{
+    std::size_t size_pos = static_cast<std::size_t>(size);
+    std::size_t rank_pos = static_cast<std::size_t>(rank);
+    std::size_t min_length = total / size_pos;
+    std::size_t n_more = total - (min_length * size_pos);
+    std::size_t begin = 0;
+    std::size_t end = 0;
+    if (rank_pos < n_more)
+    {
+        begin = rank_pos * (min_length + 1);
+        end = begin + min_length + 1;
+    }
+    else
+    {
+        begin = (n_more * (min_length + 1)) + (rank_pos - n_more) * min_length;
+        end = begin + min_length;
+    }
+    return IndexRange{begin, end};
+}
 class Communicator
 {
 public:
