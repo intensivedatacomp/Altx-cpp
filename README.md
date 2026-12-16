@@ -18,25 +18,22 @@ docker run --pull always --rm -it -v "$PWD:/workspace" -w /workspace \
 without it Docker pulls only when the tag is missing locally, so a stale `edge` from last month
 would keep starting silently. Drop it to work offline, or once the pull becomes the slow part.
 
-For the system clipboard in Vim (`"+y`, `"+p`), also hand the container your X11 display:
+For the system clipboard in Vim (`"+y`, `"+p`), and to commit and push from inside the container
+so the hooks run with the image's tools, also hand it your X11 display, your git identity, your SSH
+agent and GitHub's host key (read-only; no keys enter the container):
 
 ```bash
-xhost +SI:localuser:"$(id -un)"   # on the host, once per login session
+xhost +SI:localuser:"$(id -un)"   # once per login session, for the clipboard
 docker run --pull always --rm -it -v "$PWD:/workspace" -w /workspace \
     -e DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix \
-    ghcr.io/intensivedatacomp/altx-cpp/dev-cpu:edge
-```
-
-To commit and push from inside the container, so the hooks run with the image's tools, also hand it
-your git identity, your SSH agent and GitHub's host key (read-only; no keys enter the container):
-
-```bash
-docker run --pull always --rm -it -v "$PWD:/workspace" -w /workspace \
     -v "$HOME/.gitconfig:/home/non_root/.config/git/config:ro" \
     -v "$SSH_AUTH_SOCK:/ssh-agent" -e SSH_AUTH_SOCK=/ssh-agent \
     -v "$HOME/.ssh/known_hosts:/etc/ssh/ssh_known_hosts:ro" \
     ghcr.io/intensivedatacomp/altx-cpp/dev-cpu:edge
 ```
+
+Without the clipboard, leave out `xhost` and the `-e DISPLAY` line; without git, the three lines
+after it.
 
 To build the image yourself instead — which is also how you get one matching your own uid — use
 `./scripts/build_docker_images_locally.sh --target dev` and run `altx-cpp/dev-cpu:local`.
@@ -84,6 +81,40 @@ scripts/ci/docs.sh              # inside dev-cpu, which has doxygen and graphviz
 
 An undocumented function or a `@param` naming an argument that does not exist fails this, which is
 why it is also the `pre-push` hook and why the same script is what CI runs.
+
+### Checking and debugging from the host
+
+To build and test without entering the container, run as your own user so that `build/` stays
+yours. Configure inside the container too: `.clangd` reads `build/cpu-omp-debug`, and a
+host-configured build directory has host paths that break both clangd and a later configure.
+
+```bash
+docker run --rm --entrypoint bash --user $(id -u):$(id -g) -v $PWD:/workspace -w /workspace \
+    ghcr.io/intensivedatacomp/altx-cpp/dev-cpu:edge -c \
+    'cmake --build --preset cpu-omp-debug && ctest --preset cpu-omp-debug'
+```
+
+`gdb` is in `dev-cpu`, with the libstdc++ pretty-printers. It needs `ptrace`, and AddressSanitizer
+needs gdb to be able to disable address randomisation, so add the two security options:
+
+```bash
+docker run --rm -it --cap-add=SYS_PTRACE --security-opt seccomp=unconfined \
+    --user $(id -u):$(id -g) -v $PWD:/workspace -w /workspace \
+    --entrypoint bash ghcr.io/intensivedatacomp/altx-cpp/dev-cpu:edge
+gdb --args build/cpu-omp-debug/tests/altx_unit_tests --gtest_filter='DataSet.*'
+```
+
+Useful commands inside gdb:
+
+```gdb
+break DataSet.hpp:27           # stop at a line; `catch throw` stops at any throw
+run
+info args                      # parameters; `info locals` for locals
+print my_lengths               # a std::vector prints its elements
+print my_series.my_data[0]@12  # the first 12 elements of a raw block
+up                             # the caller's frame; `bt` for the whole stack
+break __sanitizer::Die         # set before `run`: stop where a sanitizer aborts
+```
 
 ## Contributing
 

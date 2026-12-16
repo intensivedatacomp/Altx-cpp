@@ -72,6 +72,18 @@ INFO="${OUTPUT_DIR}/coverage.info"
 # rare, and a surprising one is worth seeing.
 IGNORE=mismatch,mismatch,unused,empty
 
+# `function` merges the functions gcov reports at the same file and line into
+# one. Without it the function count is inflated by code that cannot run: the
+# "deleting" variant of a virtual destructor, which only `delete` through a
+# base pointer calls (the runtime destroys exceptions in place), and template
+# instances that are compiled but never reached, such as `Tensor::at()` with
+# the wrong number of indices, which throws before it computes an offset.
+# The cost: one executed instance of a template marks them all as covered.
+# Line coverage, which the badge reports, is not affected. lcov applies a
+# filter when it reads a tracefile and does not write the merge back, so the
+# readers -- genhtml and the summary -- each name it.
+FILTER=function
+
 # Two captures, because a translation unit that is never executed writes no
 # .gcda at all and would simply be missing from the report -- the least covered
 # code disappearing from the coverage number. `--initial` reads the .gcno files
@@ -101,7 +113,7 @@ rm -f "${OUTPUT_DIR}/baseline.info" "${OUTPUT_DIR}/tests.info"
 # `unmapped` and `inconsistent`: genhtml 2.0 refuses a report where a line
 # record has no source line to attach to, which the same macro expansion that
 # causes `mismatch` produces.
-genhtml --quiet --ignore-errors "${IGNORE},unmapped,inconsistent" \
+genhtml --quiet --ignore-errors "${IGNORE},unmapped,inconsistent" --filter "${FILTER}" \
     --legend --demangle-cpp \
     --output-directory "${OUTPUT_DIR}/html" "${INFO}"
 
@@ -110,7 +122,7 @@ PERCENTAGE=$(python3 "${REPO_ROOT}/scripts/ci/coverage_badge.py" \
     --output "${OUTPUT_DIR}/coverage.svg" \
     --fail-under "${FAIL_UNDER}")
 
-lcov --quiet --ignore-errors "${IGNORE}" --summary "${INFO}" || true
+lcov --quiet --ignore-errors "${IGNORE}" --filter "${FILTER}" --summary "${INFO}" || true
 
 echo
 echo "line coverage: ${PERCENTAGE}%"
