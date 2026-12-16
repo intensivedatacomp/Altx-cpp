@@ -226,8 +226,9 @@ private:
         {
             length.assign(series.shape()[0],
                           static_cast<std::int32_t>(series.shape()[2]));
+            return length;
         }
-        return length;
+        return {};
     }
 };
 
