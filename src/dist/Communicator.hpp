@@ -67,8 +67,13 @@ public:
         std::span<const std::int32_t> local) const = 0;
     virtual void allReduceSum(std::span<std::uint64_t> values) const = 0;
     [[noreturn]] virtual void abort(int exit_code) const noexcept = 0;
-    IndexRange localRange(std::size_t total) const {}
+    IndexRange localRange(std::size_t total) const
+    {
+        return blockRange(total, rank(), size());
+    }
     virtual ~Communicator() = default;
+
+private:
 };
 
 }  // namespace dist
