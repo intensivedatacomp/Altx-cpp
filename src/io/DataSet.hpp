@@ -100,8 +100,9 @@ public:
                 static_cast<std::size_t>(my_lengths[i]) > my_series.shape()[2])
             {
                 throw Error(
-                    std::format("The lengths must be in range [1, {}], got {}",
-                                my_series.shape()[2], my_lengths[i]));
+                    std::format("The lengths must be in range [1, {}], the "
+                                "given length for instance {} is {}.",
+                                my_series.shape()[2], i, my_lengths[i]));
             }
         }
         for (std::size_t i = 0; i < my_series.shape()[0]; ++i)
