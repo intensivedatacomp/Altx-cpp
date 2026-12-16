@@ -222,7 +222,7 @@ private:
     {
         std::vector<std::int32_t> length;
         if (series.rank() == 3 &&
-            series.shape()[2] < std::numeric_limits<std::int32_t>::max())
+            series.shape()[2] <= std::numeric_limits<std::int32_t>::max())
         {
             length.assign(series.shape()[0],
                           static_cast<std::int32_t>(series.shape()[2]));
