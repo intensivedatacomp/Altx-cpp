@@ -18,25 +18,22 @@ docker run --pull always --rm -it -v "$PWD:/workspace" -w /workspace \
 without it Docker pulls only when the tag is missing locally, so a stale `edge` from last month
 would keep starting silently. Drop it to work offline, or once the pull becomes the slow part.
 
-For the system clipboard in Vim (`"+y`, `"+p`), also hand the container your X11 display:
+For the system clipboard in Vim (`"+y`, `"+p`), and to commit and push from inside the container
+so the hooks run with the image's tools, also hand it your X11 display, your git identity, your SSH
+agent and GitHub's host key (read-only; no keys enter the container):
 
 ```bash
-xhost +SI:localuser:"$(id -un)"   # on the host, once per login session
+xhost +SI:localuser:"$(id -un)"   # once per login session, for the clipboard
 docker run --pull always --rm -it -v "$PWD:/workspace" -w /workspace \
     -e DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix \
-    ghcr.io/intensivedatacomp/altx-cpp/dev-cpu:edge
-```
-
-To commit and push from inside the container, so the hooks run with the image's tools, also hand it
-your git identity, your SSH agent and GitHub's host key (read-only; no keys enter the container):
-
-```bash
-docker run --pull always --rm -it -v "$PWD:/workspace" -w /workspace \
     -v "$HOME/.gitconfig:/home/non_root/.config/git/config:ro" \
     -v "$SSH_AUTH_SOCK:/ssh-agent" -e SSH_AUTH_SOCK=/ssh-agent \
     -v "$HOME/.ssh/known_hosts:/etc/ssh/ssh_known_hosts:ro" \
     ghcr.io/intensivedatacomp/altx-cpp/dev-cpu:edge
 ```
+
+Without the clipboard, leave out `xhost` and the `-e DISPLAY` line; without git, the three lines
+after it.
 
 To build the image yourself instead — which is also how you get one matching your own uid — use
 `./scripts/build_docker_images_locally.sh --target dev` and run `altx-cpp/dev-cpu:local`.

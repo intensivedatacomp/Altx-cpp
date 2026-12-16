@@ -2545,13 +2545,19 @@ Everything here is pure, header-mostly and testable in isolation.
 | 7 | `src/core/RLK.hpp` | `test_rlk.cpp`: `(r-1) % (2l-2) == 0`, broadcasting of scalars against lists, every rejection the Python `__init__` performs |
 | 8 | `cmake/GitVersion.cmake`, `src/core/Version.hpp.in` | the hash changes when a commit is made without reconfiguring |
 | 9 | `src/core/Parameters.{hpp,cpp}` with `validate()` | `test_parameters.cpp` |
-| 10 | `src/io/DataSet.hpp` -- the in-memory value type only, **no HDF5** | -- |
+| 10 | `src/io/DataSet.hpp` -- the in-memory value type only, **no HDF5** | `test_dataset.cpp`: shape and length validation, the first non-finite value located, padding zeroed, an empty slice |
 | 11 | `src/dist/Communicator.hpp`, `src/dist/SerialComm.hpp` | -- |
 
 Items 10 and 11 are worth their placement. Separating `DataSet` (a value type) from `AltxFile`
 (the HDF5 machinery) keeps the algorithm testable with hand-built data. And writing `SerialComm`
 now, rather than when MPI arrives, means every later component is built against the communicator
 interface from the start -- which is what makes the MPI version an addition rather than a rewrite.
+
+`DataSet` settled three points the schema leaves open. **An empty slice (`tau == 0`) is legal**,
+because instances are distributed and an MPI rank may own none. **The padding beyond each length
+is zeroed** on construction, and only the useful samples are checked for non-finite values, since
+variable-length archives pad with NaN and no NaN may survive. **The input must be 3-D**: Python's
+2-D single-channel shortcut is the reader's job to expand, not the data set's.
 
 ### Milestone 2 -- the numerical heart, still no I/O
 
