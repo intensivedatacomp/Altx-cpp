@@ -59,24 +59,24 @@ public:
 /// @param size The number of ranks; at least 1.
 /// @return The slice; empty, at the end of the range, when @p total is less
 ///   than @p size and @p rank is past the last index.
-/// @throws altx::ParameterError If @p size is below 1 or @p rank lies outside
+/// @throws altx::Error If @p size is below 1 or @p rank lies outside
 ///   `[0, size)`; the message names the value.
 inline IndexRange blockRange(std::size_t total, int rank, int size)
 {
     if (size < 1)
     {
-        throw ParameterError(
+        throw Error(
             std::format("There must be at least 1 rank, got {}.", size));
     }
     if (rank < 0 || rank > size - 1)
     {
-        throw ParameterError(std::format(
-            "The rank must be in range [0, {}), got {}.", size, rank));
+        throw Error(std::format("The rank must be in range [0, {}), got {}.",
+                                size, rank));
     }
     std::size_t size_pos = static_cast<std::size_t>(size);
     std::size_t rank_pos = static_cast<std::size_t>(rank);
     std::size_t min_length = total / size_pos;
-    std::size_t n_more = total - (min_length * size_pos);
+    std::size_t n_more = total % size_pos;
     std::size_t begin = 0;
     std::size_t end = 0;
     if (rank_pos < n_more)
@@ -91,6 +91,7 @@ inline IndexRange blockRange(std::size_t total, int rank, int size)
     }
     return IndexRange{begin, end};
 }
+
 /// @brief Everything the algorithm needs from the other processes of a job.
 ///
 /// Only what the decomposition uses: the rank and the number of ranks, a
@@ -104,8 +105,6 @@ inline IndexRange blockRange(std::size_t total, int rank, int size)
 class Communicator
 {
 public:
-    /// @brief Nothing to set up; implementations do their own.
-    Communicator() = default;
     /// @brief Not copyable: a polymorphic base would slice.
     Communicator(const Communicator &) = delete;
     /// @brief Not copyable: a polymorphic base would slice.
@@ -155,6 +154,10 @@ public:
     }
     /// @brief Virtual, so an implementation can be owned through the base.
     virtual ~Communicator() = default;
+
+protected:
+    /// @brief Nothing to set up; implementations do their own.
+    Communicator() = default;
 
 private:
 };
