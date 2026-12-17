@@ -159,3 +159,4 @@ MpiComm
 localRange
 IndexRange
 threadsafe
+atexit

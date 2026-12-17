@@ -7,6 +7,9 @@
 
 #pragma once
 
+#include <cstdint>
+#include <cstdlib>
+#include <span>
 #include <vector>
 
 #include "core/Real.hpp"
@@ -52,7 +55,10 @@ public:
     }
     /// @brief Summing over one rank changes nothing.
     /// @param values The counters, left as they are.
-    void allReduceSum(std::span<std::uint64_t> values) const override {}
+    void allReduceSum(std::span<std::uint64_t> values
+                      [[maybe_unused]]) const override
+    {
+    }
     /// @brief Ends the process at once with @p exit_code.
     ///
     /// `std::_Exit`, as `MPI_Abort` does: no static destructors, no `atexit`
