@@ -2,12 +2,11 @@
 
 #include <cblas.h>
 #include <lapacke.h>
-#include <openblas_config.h>
 
 #include <cmath>
+#include <concepts>
 #include <ctime>
 #include <span>
-#include <type_traits>
 
 namespace altx
 {
@@ -19,9 +18,8 @@ namespace linalg
 {
 
 template <typename T>
-concept blas_scalar = requires {
-    requires std::is_same<T, float>::value || std::is_same<T, double>::value;
-};
+concept blas_scalar =
+    requires { requires std::same_as<T, float> || std::same_as<T, double>; };
 
 enum class Transpose
 {
@@ -46,7 +44,7 @@ void gemm(Transpose trans_a, Transpose trans_b, std::size_t m, std::size_t n,
         trans_a == Transpose::yes ? CblasTrans : CblasNoTrans;
     CBLAS_TRANSPOSE tr_b =
         trans_b == Transpose::yes ? CblasTrans : CblasNoTrans;
-    if constexpr (std::is_same<T, float>::value)
+    if constexpr (std::same_as<T, float>)
     {
         cblas_sgemm(CblasRowMajor, tr_a, tr_b, static_cast<int>(m),
                     static_cast<int>(n), static_cast<int>(k), alpha, a,
