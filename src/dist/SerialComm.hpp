@@ -63,10 +63,14 @@ public:
     /// every line it writes; and unlike `std::exit`, it is safe while other
     /// threads, such as an OpenMP team, are still running.
     /// @param exit_code The status the process ends with.
+    // LCOV_EXCL_START: SerialCommDeathTest runs this in a child process, and
+    // std::_Exit skips the handler that writes gcov's counts, so the run is
+    // never recorded.
     [[noreturn]] void abort(int exit_code) const noexcept override
     {
         std::_Exit(exit_code);
     }
+    // LCOV_EXCL_STOP
 };
 
 }  // namespace dist

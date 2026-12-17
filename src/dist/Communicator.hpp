@@ -158,8 +158,6 @@ public:
 protected:
     /// @brief Nothing to set up; implementations do their own.
     Communicator() = default;
-
-private:
 };
 
 }  // namespace dist
