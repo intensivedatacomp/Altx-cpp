@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cblas.h>
 #include <lapacke.h>
+#include <openblas_config.h>
 
 #include <cmath>
 #include <ctime>
@@ -40,6 +42,24 @@ void gemm(Transpose trans_a, Transpose trans_b, std::size_t m, std::size_t n,
           std::size_t k, T alpha, const T *a, std::size_t lda, const T *b,
           std::size_t ldb, T beta, T *c, std::size_t ldc) noexcept
 {
+    CBLAS_TRANSPOSE tr_a =
+        trans_a == Transpose::yes ? CblasTrans : CblasNoTrans;
+    CBLAS_TRANSPOSE tr_b =
+        trans_b == Transpose::yes ? CblasTrans : CblasNoTrans;
+    if constexpr (std::is_same<T, float>::value)
+    {
+        cblas_sgemm(CblasRowMajor, tr_a, tr_b, static_cast<int>(m),
+                    static_cast<int>(n), static_cast<int>(k), alpha, a,
+                    static_cast<int>(lda), b, static_cast<int>(ldb), beta, c,
+                    static_cast<int>(ldc));
+    }
+    else
+    {
+        cblas_dgemm(CblasRowMajor, tr_a, tr_b, static_cast<int>(m),
+                    static_cast<int>(n), static_cast<int>(k), alpha, a,
+                    static_cast<int>(lda), b, static_cast<int>(ldb), beta, c,
+                    static_cast<int>(ldc));
+    }
 }
 
 template <blas_scalar T>
