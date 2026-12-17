@@ -22,6 +22,7 @@ add_executable(
     unit/test_parameters.cpp
     unit/test_dataset.cpp
     unit/test_communicator.cpp
+    unit/test_linalg.cpp
 )
 
 target_link_libraries(

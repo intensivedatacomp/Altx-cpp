@@ -8,8 +8,8 @@
 # a concrete payoff of building in Docker, and it is taken here by deleting the
 # workaround rather than porting it.
 #
-# Libraries that nothing links yet -- BLAS, LAPACK, HDF5 -- are found in the
-# milestone that first needs them, not now. A `find_package` whose result is
+# Libraries that nothing links yet -- HDF5 -- are found in the milestone that
+# first needs them, not now. A `find_package` whose result is
 # unused is a configure-time failure waiting for a machine that lacks something
 # the build does not actually require.
 
@@ -100,6 +100,56 @@ if(ALTX_ENABLE_HIP)
     enable_language(HIP)
     target_compile_definitions(altx_config INTERFACE ALTX_HAS_HIP=1)
 endif()
+
+# ---------------------------------------------------------------------------
+# BLAS, LAPACK and LAPACKE -- src/backend/cpu/LinAlg.hpp
+# ---------------------------------------------------------------------------
+#
+# Found unconditionally: the CPU backend is in every binary, the HIP ones
+# included, because `--device` chooses the backend at run time.
+#
+# `altx_linalg` gathers the three so that `altx_core` links one name. CBLAS
+# comes with OpenBLAS itself (`cblas.h`); the LAPACK C interface is the
+# separate `liblapacke`, for which CMake has no find module, hence the
+# find_path/find_library pair. Which OpenBLAS threading flavour is linked is
+# the image's decision (the openmp build, selected through update-alternatives
+# in docker/base.Dockerfile) -- DevelopmentPlan.md, "Threading: parallelism at
+# one level only".
+
+set(BLA_VENDOR ${ALTX_BLAS_VENDOR})
+find_package(BLAS REQUIRED)
+find_package(LAPACK REQUIRED)
+
+find_path(ALTX_LAPACKE_INCLUDE_DIR lapacke.h)
+find_library(ALTX_LAPACKE_LIBRARY lapacke)
+find_path(ALTX_CBLAS_INCLUDE_DIR cblas.h)
+if(
+    NOT ALTX_LAPACKE_INCLUDE_DIR
+    OR NOT ALTX_LAPACKE_LIBRARY
+    OR NOT ALTX_CBLAS_INCLUDE_DIR
+)
+    message(
+        FATAL_ERROR
+        "cblas.h, lapacke.h or liblapacke was not found (got "
+        "'${ALTX_CBLAS_INCLUDE_DIR}', '${ALTX_LAPACKE_INCLUDE_DIR}', "
+        "'${ALTX_LAPACKE_LIBRARY}'). The dev-cpu image ships them as "
+        "libopenblas-openmp-dev and liblapacke-dev; build inside it, or set "
+        "ALTX_CBLAS_INCLUDE_DIR, ALTX_LAPACKE_INCLUDE_DIR and "
+        "ALTX_LAPACKE_LIBRARY."
+    )
+endif()
+
+add_library(altx_linalg INTERFACE)
+add_library(altx::linalg ALIAS altx_linalg)
+target_include_directories(
+    altx_linalg
+    SYSTEM
+    INTERFACE ${ALTX_CBLAS_INCLUDE_DIR} ${ALTX_LAPACKE_INCLUDE_DIR}
+)
+target_link_libraries(
+    altx_linalg
+    INTERFACE ${ALTX_LAPACKE_LIBRARY} LAPACK::LAPACK BLAS::BLAS
+)
 
 # ---------------------------------------------------------------------------
 # GoogleTest

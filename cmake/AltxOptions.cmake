@@ -6,13 +6,10 @@
 # message". Validation therefore lives next to the declarations, not scattered
 # through the files that consume them.
 #
-# Two options from the plan's table are deliberately absent until something
-# reads them, on the principle that an option which does nothing is worse than
-# a missing one -- it is a promise the build does not keep:
-#
-#   * `ALTX_BLAS_VENDOR` arrives with `find_package(BLAS)`, in the milestone
-#     that writes src/backend/cpu/LinAlg.hpp. It becomes `BLA_VENDOR`.
-#   * the HIP architecture list arrives with the first .hip.cpp source.
+# One option from the plan's table is deliberately absent until something
+# reads it, on the principle that an option which does nothing is worse than
+# a missing one -- it is a promise the build does not keep: the HIP
+# architecture list arrives with the first .hip.cpp source.
 
 include_guard(GLOBAL)
 
@@ -32,6 +29,16 @@ set(ALTX_SCALAR
 )
 set_property(CACHE ALTX_SCALAR PROPERTY STRINGS double float)
 
+# Becomes `BLA_VENDOR` in cmake/Dependencies.cmake. Only OpenBLAS is wired up:
+# MKL and AOCL ship their LAPACKE under other header names, and no image
+# provides either, so they are refused below rather than half-supported.
+set(ALTX_BLAS_VENDOR
+    "OpenBLAS"
+    CACHE STRING
+    "BLAS/LAPACK implementation: OpenBLAS (MKL and AOCL are planned)"
+)
+set_property(CACHE ALTX_BLAS_VENDOR PROPERTY STRINGS OpenBLAS MKL AOCL)
+
 set(ALTX_SANITIZERS
     ""
     CACHE STRING
@@ -47,6 +54,16 @@ if(NOT ALTX_SCALAR STREQUAL "double" AND NOT ALTX_SCALAR STREQUAL "float")
         FATAL_ERROR
         "ALTX_SCALAR is '${ALTX_SCALAR}'; it must be 'double' or 'float'. "
         "It selects the single instantiation of `altx::Real` in this binary."
+    )
+endif()
+
+if(NOT ALTX_BLAS_VENDOR STREQUAL "OpenBLAS")
+    message(
+        FATAL_ERROR
+        "ALTX_BLAS_VENDOR is '${ALTX_BLAS_VENDOR}'; only 'OpenBLAS' is "
+        "supported so far. MKL and AOCL are planned for the benchmarks of "
+        "development stage 4 (DevelopmentPlan.md, 'Library choices'), but they "
+        "provide LAPACKE under different headers and no image ships them yet."
     )
 endif()
 
@@ -138,6 +155,7 @@ function(altx_print_configuration_summary)
     message(STATUS "  docs ............. ${ALTX_ENABLE_DOCS}")
     message(STATUS "  tests ............ ${ALTX_ENABLE_TESTS}")
     message(STATUS "  coverage ......... ${ALTX_ENABLE_COVERAGE}")
+    message(STATUS "  BLAS vendor ...... ${ALTX_BLAS_VENDOR}")
     message(STATUS "  sanitizers ....... ${ALTX_SANITIZERS}")
     message(STATUS "  warnings as errors ${ALTX_WERROR}")
     message(STATUS "  native arch ...... ${ALTX_NATIVE_ARCH}")
