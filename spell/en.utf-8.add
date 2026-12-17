@@ -150,3 +150,13 @@ UEA
 typedef
 lvalue
 patternAt
+SerialComm
+mpi
+FakeComm
+blockRange
+mpirun
+MpiComm
+localRange
+IndexRange
+threadsafe
+atexit

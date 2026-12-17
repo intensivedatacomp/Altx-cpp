@@ -2278,7 +2278,7 @@ if(ALTX_ENABLE_HIP)
 endif()
 ```
 
-`SerialComm.cpp` and `CpuBackend.cpp` are always compiled. This is the two-axis design expressed
+`SerialComm` (header-only, `src/dist/SerialComm.hpp`) and `CpuBackend.cpp` are always compiled. This is the two-axis design expressed
 as a build file, and it is the single most important thing in this section.
 
 ### How one image gets two binaries
@@ -2546,7 +2546,7 @@ Everything here is pure, header-mostly and testable in isolation.
 | 8 | `cmake/GitVersion.cmake`, `src/core/Version.hpp.in` | the hash changes when a commit is made without reconfiguring |
 | 9 | `src/core/Parameters.{hpp,cpp}` with `validate()` | `test_parameters.cpp` |
 | 10 | `src/io/DataSet.hpp` -- the in-memory value type only, **no HDF5** | `test_dataset.cpp`: shape and length validation, the first non-finite value located, padding zeroed, an empty slice |
-| 11 | `src/dist/Communicator.hpp`, `src/dist/SerialComm.hpp` | -- |
+| 11 | `src/dist/Communicator.hpp`, `src/dist/SerialComm.hpp` | `test_communicator.cpp`: `blockRange` contiguous, balanced and in rank order for 1-9 ranks without `mpirun`; `SerialComm` as the trivial case; `abort` exits with its code |
 
 Items 10 and 11 are worth their placement. Separating `DataSet` (a value type) from `AltxFile`
 (the HDF5 machinery) keeps the algorithm testable with hand-built data. And writing `SerialComm`
