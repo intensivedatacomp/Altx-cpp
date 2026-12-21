@@ -81,8 +81,19 @@ struct SyevdWorkspaceSize
     std::size_t integers;
 };
 
+/// @brief Implementation details of the wrapper; not for call sites.
 namespace detail
 {
+/// @brief The smallest workspace the LAPACK documentation of `?syevd` allows
+///   for `jobz = 'V'`: the one place that rule is written down.
+///
+/// syevd() refuses anything smaller, and syevdWorkspaceSize() never answers
+/// less, so the two cannot disagree.
+/// @param n The order of the matrix.
+/// @return `1 + 6n + 2n^2` reals and `3 + 5n` integers, or one of each for
+///   `n <= 1`.
+/// @pre @p n fits in altx::backend::cpu::linalg::LapackInt, so that `2n^2`
+///   cannot wrap in a 64-bit `std::size_t`. Both callers check this first.
 constexpr SyevdWorkspaceSize syevdMinimumWorkspace(std::size_t n) noexcept
 {
     if (n <= 1)
@@ -162,9 +173,12 @@ void gemm(Transpose trans_a, Transpose trans_b, std::size_t m, std::size_t n,
 ///   it.
 ///
 /// Asks LAPACK `?syevd` with `LWORK = LIWORK = -1`, which computes nothing and
-/// reports its preferred sizes. That may be more than the documented minimum
-/// syevd() checks against, and is never less. Orders 0 and 1 need one element
-/// of each without asking. Call it once, outside any loop, and keep the
+/// reports its preferred sizes. The answer is raised, member by member, to at
+/// least the documented minimum that syevd() checks against, so it is never
+/// less whatever a vendor's query says -- and a `float` query, which reports
+/// the real size as a `float`, cannot round it below. Orders 0 and 1 need one
+/// element of each without asking; LAPACK would also reject `n = 0` with a
+/// leading dimension of 0. Call it once, outside any loop, and keep the
 /// workspace.
 /// @tparam T The scalar type, `float` or `double`.
 /// @param n The order of the matrices to be solved.
@@ -240,7 +254,8 @@ SyevdWorkspaceSize syevdWorkspaceSize(std::size_t n)
 /// @param iwork The integer workspace; any contents, reused freely between
 ///   calls.
 /// @return `true` on success. `false` if @p n does not fit in LAPACK's
-///   integer, if the workspace is too small, or if
+///   integer, if the workspace is too small, if a workspace span is too large
+///   for LAPACK's integer to describe, or if
 ///   LAPACK fails -- the eigendecomposition did not converge -- in which case
 ///   @p a and @p w hold no meaningful values.
 template <blas_scalar T>
