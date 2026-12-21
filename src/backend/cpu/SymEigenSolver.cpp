@@ -17,6 +17,10 @@ namespace cpu
 
 void canonicalizeSign(std::span<Real> vector) noexcept
 {
+    if (vector.empty())
+    {
+        return;
+    }
     Real max_element = *std::ranges::max_element(
         vector, {}, [](Real x) { return std::abs(x); });
     if (max_element < 0)
