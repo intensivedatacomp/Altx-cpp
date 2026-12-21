@@ -29,6 +29,11 @@ SymEigenSolver::SymEigenSolver(std::size_t order, Real relative_gap)
         throw ParameterError(std::format(
             "The relative gap cannot be negative, got {}.", my_relative_gap));
     }
+    if (!std::isfinite(my_relative_gap))
+    {
+        throw ParameterError(
+            "The relative gap has to be finite (i.e. not Nan nor infinite).");
+    }
 }
 Real SymEigenSolver::defaultRelativeGap() noexcept
 {
