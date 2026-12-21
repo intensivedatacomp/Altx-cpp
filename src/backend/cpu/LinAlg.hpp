@@ -2,13 +2,15 @@
 
 #include <cblas.h>
 #include <lapacke.h>
-#include <sys/stat.h>
 
 #include <cmath>
 #include <concepts>
 #include <cstddef>
 #include <ctime>
+#include <format>
 #include <span>
+
+#include "core/Exceptions.hpp"
 
 namespace altx
 {
@@ -24,15 +26,6 @@ concept blas_scalar =
     requires { requires std::same_as<T, float> || std::same_as<T, double>; };
 
 using LapackInt = lapack_int;
-
-/*
-extern "C"
-{
-    void LAPACKE_ssyevd(char *jobz, char *uplo, LapackInt *n, float *a,
-                        LapackInt *lda, float *w, float *work, LapackInt *lwork,
-                        LapackInt *iwork, LapackInt *liwork, LapackInt *info);
-}
-*/
 
 enum class Transpose
 {
@@ -85,16 +78,25 @@ SyevdWorkspaceSize syevdWorkspaceSize(std::size_t n)
     T work;
     if constexpr (std::same_as<T, float>)
     {
-        LAPACK_ssyevd("V", "U", &N, &a, &lda, &w, &work, &lwork, &iwork,
-                      &liwork, &info);
+        info = LAPACKE_ssyevd_work(LAPACK_COL_MAJOR, 'V', 'U', N, &a, lda, &w,
+                                   &work, lwork, &iwork, liwork);
     }
     else
     {
-        LAPACK_dsyevd("V", "U", &N, &a, &lda, &w, &work, &lwork, &iwork,
-                      &liwork, &info);
+        info = LAPACKE_dsyevd_work(LAPACK_COL_MAJOR, 'V', 'U', N, &a, lda, &w,
+                                   &work, lwork, &iwork, liwork);
     }
-    return SyevdWorkspaceSize{static_cast<std::size_t>(work),
-                              static_cast<std::size_t>(iwork)};
+    if (info == 0)
+    {
+        return SyevdWorkspaceSize{static_cast<std::size_t>(work),
+                                  static_cast<std::size_t>(iwork)};
+    }
+    else
+    {
+        throw Error(std::format(
+            "There was an error in preparing LAPACK workspace, error code: {}",
+            info));
+    }
 }
 
 template <blas_scalar T>
