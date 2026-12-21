@@ -11,7 +11,6 @@
 #include <ctime>
 #include <format>
 #include <span>
-#include <type_traits>
 
 #include "core/Exceptions.hpp"
 
@@ -115,21 +114,25 @@ bool syevd(std::size_t n, T *a, T *w, std::span<T> work,
     {
         return false;
     }
+    if (n <= 1 && (work.size() < 1 || iwork.size() < 1))
+    {
+        return false;
+    }
     LapackInt info;
     LapackInt lda = n >= 1 ? static_cast<LapackInt>(n) : 1;
     if constexpr (std::same_as<T, float>)
     {
         info = LAPACKE_ssyevd_work(
-            LAPACK_COL_MAJOR, 'V', 'U', static_cast<std::int32_t>(n), a, lda, w,
-            work.data(), static_cast<std::int32_t>(work.size()), iwork.data(),
-            static_cast<std::int32_t>(iwork.size()));
+            LAPACK_COL_MAJOR, 'V', 'U', static_cast<LapackInt>(n), a, lda, w,
+            work.data(), static_cast<LapackInt>(work.size()), iwork.data(),
+            static_cast<LapackInt>(iwork.size()));
     }
     else
     {
         info = LAPACKE_dsyevd_work(
-            LAPACK_COL_MAJOR, 'V', 'U', static_cast<std::int32_t>(n), a, lda, w,
-            work.data(), static_cast<std::int32_t>(work.size()), iwork.data(),
-            static_cast<std::int32_t>(iwork.size()));
+            LAPACK_COL_MAJOR, 'V', 'U', static_cast<LapackInt>(n), a, lda, w,
+            work.data(), static_cast<LapackInt>(work.size()), iwork.data(),
+            static_cast<LapackInt>(iwork.size()));
     }
     return info == 0;
 }
