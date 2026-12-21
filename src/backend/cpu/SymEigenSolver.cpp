@@ -1,6 +1,7 @@
 #include "backend/cpu/SymEigenSolver.hpp"
 
 #include <cmath>
+#include <format>
 #include <limits>
 
 #include "core/Exceptions.hpp"
@@ -22,6 +23,11 @@ SymEigenSolver::SymEigenSolver(std::size_t order, Real relative_gap)
     {
         throw ParameterError(
             "The eigenvalues cannot be calculated for matrices of order 0.");
+    }
+    if (my_relative_gap < 0)
+    {
+        throw ParameterError(std::format(
+            "The relative gap cannot be negative, got {}.", my_relative_gap));
     }
 }
 Real SymEigenSolver::defaultRelativeGap() noexcept
