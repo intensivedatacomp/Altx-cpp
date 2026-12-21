@@ -224,9 +224,14 @@ SyevdWorkspaceSize syevdWorkspaceSize(std::size_t n)
             std::max(static_cast<std::size_t>(work), min_workspace.reals),
             std::max(static_cast<std::size_t>(iwork), min_workspace.integers)};
     }
+    // LCOV_EXCL_START: every argument is validated above -- n fits, n >= 2 so
+    // lda >= max(1, n), and a query computes nothing that could fail to
+    // converge -- so a non-zero info means a LAPACK that broke its own
+    // contract. Kept as a guard, untestable without a fake LAPACK.
     throw Error(std::format(
         "There was an error in preparing LAPACK workspace, error code: {}",
         info));
+    // LCOV_EXCL_STOP
 }
 
 /// @brief All eigenvalues and eigenvectors of a symmetric `n x n` matrix, by
