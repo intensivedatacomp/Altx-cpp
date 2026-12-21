@@ -3,6 +3,7 @@
 #include <cmath>
 #include <limits>
 
+#include "core/Exceptions.hpp"
 #include "core/Real.hpp"
 
 namespace altx
@@ -17,6 +18,11 @@ void canonicalizeSign(std::span<Real> vector) noexcept {}
 SymEigenSolver::SymEigenSolver(std::size_t order, Real relative_gap)
     : my_order(order), my_relative_gap(relative_gap)
 {
+    if (my_order == 0)
+    {
+        throw ParameterError(
+            "The eigenvalues cannot be calculated for matrices of order 0.");
+    }
 }
 Real SymEigenSolver::defaultRelativeGap() noexcept
 {
