@@ -29,10 +29,10 @@
 
 #pragma once
 
-#include <assert.h>
 #include <cblas.h>
 #include <lapacke.h>
 
+#include <cassert>
 #include <concepts>
 #include <cstddef>
 #include <format>
@@ -124,6 +124,7 @@ void gemm(Transpose trans_a, Transpose trans_b, std::size_t m, std::size_t n,
     assert(!std::cmp_greater(k, std::numeric_limits<int>::max()));
     assert(!std::cmp_greater(lda, std::numeric_limits<int>::max()));
     assert(!std::cmp_greater(ldb, std::numeric_limits<int>::max()));
+    assert(!std::cmp_greater(ldc, std::numeric_limits<int>::max()));
     CBLAS_TRANSPOSE tr_a =
         trans_a == Transpose::yes ? CblasTrans : CblasNoTrans;
     CBLAS_TRANSPOSE tr_b =
@@ -231,9 +232,11 @@ template <blas_scalar T>
 bool syevd(std::size_t n, T *a, T *w, std::span<T> work,
            std::span<LapackInt> iwork) noexcept
 {
-    if (std::cmp_greater(n, std::numeric_limits<LapackInt>::max()))
+    if (std::cmp_greater(n, std::numeric_limits<LapackInt>::max()) ||
+        std::cmp_greater(work.size(), std::numeric_limits<LapackInt>::max()) ||
+        std::cmp_greater(iwork.size(), std::numeric_limits<LapackInt>::max()))
     {
-        n = std::numeric_limits<LapackInt>::max();
+        return false;
     }
     if (n > 1 &&
         (work.size() < 1 + 6 * n + 2 * n * n || iwork.size() < 3 + 5 * n))
