@@ -72,6 +72,7 @@ bool SymEigenSolver::solve(std::span<const Real> matrix,
     {
         if (!std::isfinite(matrix[i]))
         {
+            ++my_failure_count;
             return false;
         }
     }
@@ -81,16 +82,45 @@ bool SymEigenSolver::solve(std::span<const Real> matrix,
 
     if (!is_converged)
     {
+        ++my_failure_count;
         return false;
     }
 
-    std::vector<Real>::iterator it =
+    std::vector<Real>::iterator a_it =
         std::ranges::min_element(my_w, {}, [](Real x) { return std::abs(x); });
-    std::vector<Real>::difference_type index = std::distance(my_w.begin(), it);
+    std::vector<Real>::difference_type index =
+        std::distance(my_w.begin(), a_it);
     std::copy_n(
         my_A.begin() +
             (index * static_cast<std::vector<Real>::difference_type>(my_order)),
         my_order, law.begin());
+    /*
+    Real a = *a_it;
+    std::vector<Real>::iterator second_smallest_it = my_w.begin() + 1;
+    std::nth_element(my_w.begin(), second_smallest_it, my_w.end(), [](Real a,
+    Real b) { return std::abs(a) < std::abs(b);
+            });
+    Real b = *second_smallest_it;
+    */
+    std::size_t a_idx = 0;
+    std::size_t b_idx = 0;
+    std::size_t s_idx = 0;
+    for (std::size_t i = 0; i < my_w.size(); ++i)
+    {
+        if (my_w[a_idx] < my_w[i])
+        {
+            b_idx = a_idx;
+            a_idx = i;
+        }
+        if (my_w[i] > my_w[s_idx])
+        {
+            s_idx = i;
+        }
+    }
+    if (my_w[b_idx] - my_w[a_idx] <= my_relative_gap * my_w[s_idx])
+    {
+        ++my_near_degenerate;
+    }
 
     return is_converged;
 }
