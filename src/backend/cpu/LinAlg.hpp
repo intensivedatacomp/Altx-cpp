@@ -32,6 +32,7 @@
 #include <cblas.h>
 #include <lapacke.h>
 
+#include <algorithm>
 #include <cassert>
 #include <concepts>
 #include <cstddef>
@@ -79,6 +80,18 @@ struct SyevdWorkspaceSize
     /// Elements of the integer workspace, `iwork`.
     std::size_t integers;
 };
+
+namespace detail
+{
+constexpr SyevdWorkspaceSize syevdMinimumWorkspace(std::size_t n) noexcept
+{
+    if (n <= 1)
+    {
+        return SyevdWorkspaceSize{1, 1};
+    }
+    return SyevdWorkspaceSize{1 + 6 * n + 2 * n * n, 3 + 5 * n};
+}
+}  // namespace detail
 
 /// @brief General matrix product on row-major matrices:
 ///   `C = alpha * op(A) * op(B) + beta * C`.
@@ -167,9 +180,10 @@ SyevdWorkspaceSize syevdWorkspaceSize(std::size_t n)
         throw Error(
             std::format("The given n ({}) cannot fit to LAPACK int.", n));
     }
+    const SyevdWorkspaceSize min_workspace = detail::syevdMinimumWorkspace(n);
     if (n <= 1)
     {
-        return SyevdWorkspaceSize{1, 1};
+        return min_workspace;
     }
     LapackInt N_int = static_cast<LapackInt>(n);
     LapackInt lda = N_int;
@@ -192,8 +206,9 @@ SyevdWorkspaceSize syevdWorkspaceSize(std::size_t n)
     }
     if (info == 0)
     {
-        return SyevdWorkspaceSize{static_cast<std::size_t>(work),
-                                  static_cast<std::size_t>(iwork)};
+        return SyevdWorkspaceSize{
+            std::max(static_cast<std::size_t>(work), min_workspace.reals),
+            std::max(static_cast<std::size_t>(iwork), min_workspace.integers)};
     }
     throw Error(std::format(
         "There was an error in preparing LAPACK workspace, error code: {}",
@@ -238,12 +253,9 @@ bool syevd(std::size_t n, T *a, T *w, std::span<T> work,
     {
         return false;
     }
-    if (n > 1 &&
-        (work.size() < 1 + 6 * n + 2 * n * n || iwork.size() < 3 + 5 * n))
-    {
-        return false;
-    }
-    if (n <= 1 && (work.size() < 1 || iwork.size() < 1))
+    const SyevdWorkspaceSize min_workspace = detail::syevdMinimumWorkspace(n);
+    if (work.size() < min_workspace.reals ||
+        iwork.size() < min_workspace.integers)
     {
         return false;
     }
