@@ -528,11 +528,13 @@ TYPED_TEST_SUITE(Syevd, Scalars);
 
 /// @brief The queried workspace is at least the minimum the LAPACK
 ///   documentation of `?syevd` gives for `jobz = 'V'`, for every window length
-///   the algorithm uses and beyond.
+///   the algorithm uses and beyond -- starting at `n = 0`, which LAPACK
+///   rejects as an illegal argument unless the leading dimension is still at
+///   least 1.
 TYPED_TEST(Syevd, WorkspaceQueryMeetsTheDocumentedMinimum)
 {
     using T = TypeParam;
-    for (std::size_t n = 1; n <= 16; ++n)
+    for (std::size_t n = 0; n <= 16; ++n)
     {
         const linalg::SyevdWorkspaceSize size =
             linalg::syevdWorkspaceSize<T>(n);
@@ -679,6 +681,69 @@ TYPED_TEST(Syevd, OneByOne)
 
     EXPECT_EQ(values[0], T{-7});
     EXPECT_EQ(std::abs(vectors[0]), T{1});
+}
+
+/// @brief Orders 0 and 1 need one element of each workspace, not what the
+///   `n > 1` formula gives (9 reals and 8 integers at `n = 1`): exactly one of
+///   each succeeds, and an empty span of either kind is refused.
+TYPED_TEST(Syevd, SmallOrdersNeedOneElementOfEach)
+{
+    using T = TypeParam;
+    for (const std::size_t n : {std::size_t{0}, std::size_t{1}})
+    {
+        const std::vector<T> matrix(1, T{-7});
+
+        {
+            std::vector<T> work(1);
+            std::vector<linalg::LapackInt> iwork(1);
+            std::vector<T> a = matrix;
+            std::vector<T> values(1, T{0});
+            EXPECT_TRUE(linalg::syevd<T>(n, a.data(), values.data(),
+                                         std::span<T>(work),
+                                         std::span<linalg::LapackInt>(iwork)))
+                << "n = " << n;
+        }
+        {
+            std::vector<linalg::LapackInt> iwork(1);
+            std::vector<T> a = matrix;
+            std::vector<T> values(1, T{0});
+            EXPECT_FALSE(linalg::syevd<T>(n, a.data(), values.data(),
+                                          std::span<T>{},
+                                          std::span<linalg::LapackInt>(iwork)))
+                << "n = " << n << ", no real workspace";
+            EXPECT_EQ(a, matrix);
+        }
+        {
+            std::vector<T> work(1);
+            std::vector<T> a = matrix;
+            std::vector<T> values(1, T{0});
+            EXPECT_FALSE(linalg::syevd<T>(n, a.data(), values.data(),
+                                          std::span<T>(work),
+                                          std::span<linalg::LapackInt>{}))
+                << "n = " << n << ", no integer workspace";
+            EXPECT_EQ(a, matrix);
+        }
+    }
+}
+
+/// @brief An empty matrix is a trivial success, not an illegal argument: an
+///   MPI rank may own no windows at all. Nothing is written -- there is no
+///   element to write -- so a one-element buffer behind each pointer keeps
+///   its sentinel.
+TYPED_TEST(Syevd, EmptyMatrixSucceedsAndWritesNothing)
+{
+    using T = TypeParam;
+    const linalg::SyevdWorkspaceSize size = linalg::syevdWorkspaceSize<T>(0);
+    std::vector<T> work(size.reals);
+    std::vector<linalg::LapackInt> iwork(size.integers);
+    constexpr T sentinel = T{-123};
+    std::vector<T> a(1, sentinel);
+    std::vector<T> values(1, sentinel);
+
+    EXPECT_TRUE(linalg::syevd<T>(0, a.data(), values.data(), std::span<T>(work),
+                                 std::span<linalg::LapackInt>(iwork)));
+    EXPECT_EQ(a[0], sentinel);
+    EXPECT_EQ(values[0], sentinel);
 }
 
 /// @brief Random symmetric matrices of every order the algorithm can produce,

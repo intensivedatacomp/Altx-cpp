@@ -6,10 +6,10 @@
 #include <cmath>
 #include <concepts>
 #include <cstddef>
+#include <cstdint>
 #include <ctime>
 #include <format>
 #include <span>
-#include <type_traits>
 
 #include "core/Exceptions.hpp"
 
@@ -68,6 +68,10 @@ void gemm(Transpose trans_a, Transpose trans_b, std::size_t m, std::size_t n,
 template <blas_scalar T>
 SyevdWorkspaceSize syevdWorkspaceSize(std::size_t n)
 {
+    if (n == 0)
+    {
+        return SyevdWorkspaceSize{1, 1};
+    }
     LapackInt N = static_cast<LapackInt>(n);
     LapackInt lda = N;
     LapackInt info;
@@ -104,20 +108,30 @@ template <blas_scalar T>
 bool syevd(std::size_t n, T *a, T *w, std::span<T> work,
            std::span<LapackInt> iwork) noexcept
 {
+    if (work.size() < 1 + 6 * n + 2 * n * n || iwork.size() < 3 + 5 * n)
+    {
+        return false;
+    }
     LapackInt info;
     if constexpr (std::same_as<T, float>)
     {
-        info = LAPACKE_ssyevd_work(LAPACK_COL_MAJOR, 'V', 'U', n, a, n, w,
-                                   work.data(), work.size(), iwork.data(),
-                                   iwork.size());
+        info = LAPACKE_ssyevd_work(
+            LAPACK_COL_MAJOR, 'V', 'U', static_cast<std::int32_t>(n), a,
+            static_cast<int32_t>(n), w, work.data(),
+            static_cast<std::int32_t>(work.size()), iwork.data(),
+            static_cast<std::int32_t>(iwork.size()));
     }
     else
     {
-        info = LAPACKE_dsyevd_work(LAPACK_COL_MAJOR, 'V', 'U', n, a, n, w,
-                                   work.data(), work.size(), iwork.data(),
-                                   iwork.size());
+        info = LAPACKE_dsyevd_work(
+            LAPACK_COL_MAJOR, 'V', 'U', static_cast<std::int32_t>(n), a,
+            static_cast<int32_t>(n), w, work.data(),
+            static_cast<std::int32_t>(work.size()), iwork.data(),
+            static_cast<std::int32_t>(iwork.size()));
     }
-    return info == 0 ? true : false;
+    {
+    }
+    return info == 0;
 }
 
 }  // namespace linalg
