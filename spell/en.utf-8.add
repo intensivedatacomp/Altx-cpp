@@ -181,3 +181,6 @@ SymEigenSolver
 eigenproblem
 LP64
 ILP64
+eigen
+eigendecomposition
+jobz

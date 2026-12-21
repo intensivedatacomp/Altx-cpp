@@ -2,9 +2,11 @@
 
 #include <cblas.h>
 #include <lapacke.h>
+#include <sys/stat.h>
 
 #include <cmath>
 #include <concepts>
+#include <cstddef>
 #include <ctime>
 #include <span>
 
@@ -21,6 +23,17 @@ template <typename T>
 concept blas_scalar =
     requires { requires std::same_as<T, float> || std::same_as<T, double>; };
 
+using LapackInt = lapack_int;
+
+/*
+extern "C"
+{
+    void LAPACKE_ssyevd(char *jobz, char *uplo, LapackInt *n, float *a,
+                        LapackInt *lda, float *w, float *work, LapackInt *lwork,
+                        LapackInt *iwork, LapackInt *liwork, LapackInt *info);
+}
+*/
+
 enum class Transpose
 {
     no,
@@ -32,8 +45,6 @@ struct SyevdWorkspaceSize
     std::size_t reals;
     std::size_t integers;
 };
-
-using LapackInt = lapack_int;
 
 template <blas_scalar T>
 void gemm(Transpose trans_a, Transpose trans_b, std::size_t m, std::size_t n,
@@ -63,6 +74,27 @@ void gemm(Transpose trans_a, Transpose trans_b, std::size_t m, std::size_t n,
 template <blas_scalar T>
 SyevdWorkspaceSize syevdWorkspaceSize(std::size_t n)
 {
+    LapackInt N = static_cast<LapackInt>(n);
+    LapackInt lda = N;
+    LapackInt info;
+    LapackInt lwork = -1;
+    LapackInt liwork = -1;
+    LapackInt iwork;
+    T w;
+    T a;
+    T work;
+    if constexpr (std::same_as<T, float>)
+    {
+        LAPACK_ssyevd("V", "U", &N, &a, &lda, &w, &work, &lwork, &iwork,
+                      &liwork, &info);
+    }
+    else
+    {
+        LAPACK_dsyevd("V", "U", &N, &a, &lda, &w, &work, &lwork, &iwork,
+                      &liwork, &info);
+    }
+    return SyevdWorkspaceSize{static_cast<std::size_t>(work),
+                              static_cast<std::size_t>(iwork)};
 }
 
 template <blas_scalar T>
