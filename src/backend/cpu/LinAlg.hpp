@@ -1,14 +1,39 @@
+/// @file
+/// @brief The BLAS and LAPACK wrapper of the CPU backend: matrix products,
+///   altx::backend::cpu::linalg::gemm, and the symmetric eigenproblem,
+///   altx::backend::cpu::linalg::syevd.
+///
+/// The only file that calls CBLAS or LAPACKE. It settles, once, the three
+/// things no call site should reason about again (DevelopmentPlan.md,
+/// "LAPACK, BLAS"):
+///
+///   * **`s` or `d`.** Every function is a template on the scalar type,
+///     restricted to `float` and `double` by
+///     altx::backend::cpu::linalg::blas_scalar, so both are tested in one
+///     binary whatever `ALTX_SCALAR` is. This is the one templated component of
+///     the program ("Scalar type").
+///   * **Row- or column-major.** `gemm` takes row-major matrices, the layout
+///     of altx::Tensor. `syevd` passes its symmetric input to LAPACK
+///     column-major, where it is the same bytes, and the column-major output
+///     puts eigenvector `i` in the contiguous run `a[i * n .. i * n + n)`
+///     ("Row-major, column-major, and one simplification").
+///   * **Workspaces.** LAPACK's scratch memory belongs to the caller: queried
+///     once with syevdWorkspaceSize(), allocated once, and reused for every
+///     call -- per-call allocation is the overhead that makes LAPACK slow at
+///     this size. `SymEigenSolver` will own one per thread.
+///
+/// It is a namespace of free functions, not a class: the operations hold no
+/// state ("Shape of the wrapper"). The compute calls are `noexcept`, since
+/// they run inside the training and projection loops.
+/// tests/unit/test_linalg.cpp pins the behaviour.
+
 #pragma once
 
 #include <cblas.h>
 #include <lapacke.h>
 
-#include <cmath>
 #include <concepts>
 #include <cstddef>
-#include <cstdint>
-#include <cstdlib>
-#include <ctime>
 #include <format>
 #include <span>
 
@@ -23,24 +48,66 @@ namespace cpu
 namespace linalg
 {
 
+/// @brief The scalar types that have BLAS and LAPACK routines: `float` (the
+///   `s` routines) and `double` (the `d` routines), and nothing else.
+/// @tparam T The candidate type.
 template <typename T>
 concept blas_scalar =
     requires { requires std::same_as<T, float> || std::same_as<T, double>; };
 
+/// @brief LAPACK's integer type, for the integer workspace: 32 bits in an LP64
+///   build, 64 in an ILP64 one.
 using LapackInt = lapack_int;
 
+/// @brief Whether gemm() uses an operand as stored or transposed.
 enum class Transpose
 {
+    /// The operand is used as stored.
     no,
+    /// The operand is used transposed.
     yes
 };
 
+/// @brief The sizes of the two workspace arrays that syevd() needs, in
+///   elements.
 struct SyevdWorkspaceSize
 {
+    /// Elements of the real workspace, `work`.
     std::size_t reals;
+    /// Elements of the integer workspace, `iwork`.
     std::size_t integers;
 };
 
+/// @brief General matrix product on row-major matrices:
+///   `C = alpha * op(A) * op(B) + beta * C`.
+///
+/// `op(X)` is `X` or its transpose, as @p trans_a and @p trans_b say. Every
+/// matrix is row-major with its own leading dimension -- the distance between
+/// the starts of consecutive stored rows -- so a block of rows, a range of
+/// columns, or one channel of an `(m, l, n_laws)` tensor is passed by pointer
+/// offset, without a copy. When @p beta is zero, @p c is not read, so it may
+/// hold anything, NaN included. Dimensions of zero are legal: an empty result
+/// writes nothing, and `k == 0` makes the result `beta * C`.
+///
+/// The BLAS library decides the summation order, so results may differ from a
+/// textbook loop in the last bits.
+/// @tparam T The scalar type, `float` or `double`.
+/// @param trans_a Whether `A` is used transposed.
+/// @param trans_b Whether `B` is used transposed.
+/// @param m Rows of `op(A)` and of `C`.
+/// @param n Columns of `op(B)` and of `C`.
+/// @param k Columns of `op(A)` and rows of `op(B)`: the length of each sum.
+/// @param alpha Scale of the product.
+/// @param a `A`: `m x k` as stored, or `k x m` when transposed.
+/// @param lda Leading dimension of `A`; at least 1 and at least its stored
+///   column count.
+/// @param b `B`: `k x n` as stored, or `n x k` when transposed.
+/// @param ldb Leading dimension of `B`; at least 1 and at least its stored
+///   column count.
+/// @param beta Scale of the old `C`; zero means `C` is only written.
+/// @param c `C`, `m x n`; overwritten with the result. Elements beyond column
+///   `n` of each row are left untouched.
+/// @param ldc Leading dimension of `C`; at least `max(1, n)`.
 template <blas_scalar T>
 void gemm(Transpose trans_a, Transpose trans_b, std::size_t m, std::size_t n,
           std::size_t k, T alpha, const T *a, std::size_t lda, const T *b,
@@ -66,6 +133,18 @@ void gemm(Transpose trans_a, Transpose trans_b, std::size_t m, std::size_t n,
     }
 }
 
+/// @brief The workspace syevd() needs for an `n x n` matrix, as LAPACK asks for
+///   it.
+///
+/// Asks LAPACK `?syevd` with `LWORK = LIWORK = -1`, which computes nothing and
+/// reports its preferred sizes. That may be more than the documented minimum
+/// syevd() checks against, and is never less. Orders 0 and 1 need one element
+/// of each without asking. Call it once, outside any loop, and keep the
+/// workspace.
+/// @tparam T The scalar type, `float` or `double`.
+/// @param n The order of the matrices to be solved.
+/// @return The element counts of the real and the integer workspace.
+/// @throws altx::Error If LAPACK rejects the query, with its `info` code.
 template <blas_scalar T>
 SyevdWorkspaceSize syevdWorkspaceSize(std::size_t n)
 {
@@ -105,6 +184,33 @@ SyevdWorkspaceSize syevdWorkspaceSize(std::size_t n)
     }
 }
 
+/// @brief All eigenvalues and eigenvectors of a symmetric `n x n` matrix, by
+///   LAPACK `?syevd` (divide and conquer) -- the routine Python's
+///   `torch.linalg.eigh` reaches, and the reference path the Jacobi solver is
+///   checked against.
+///
+/// On success @p w holds the eigenvalues in ascending **signed** order -- the
+/// one the algorithm wants, smallest in absolute value, may be anywhere -- and
+/// @p a holds the orthonormal eigenvectors, the one for `w[i]` at
+/// `a[i * n .. i * n + n)`. Each vector is determined only up to sign.
+///
+/// The workspace is checked against the minimum the LAPACK documentation
+/// gives -- `1 + 6n + 2n^2` reals and `3 + 5n` integers, or one of each for
+/// `n <= 1` -- **before** LAPACK is called. Too little is refused with `false`,
+/// leaving @p a and @p w untouched; LAPACK would otherwise report it through
+/// `xerbla`, which in some builds stops the program, or crash before getting
+/// that far. `n == 0` is a trivial success that writes nothing.
+/// @tparam T The scalar type, `float` or `double`.
+/// @param n The order of the matrix.
+/// @param a The symmetric matrix, `n x n` and contiguous; overwritten with the
+///   eigenvectors. Its layout does not matter on input, since it is symmetric.
+/// @param w Receives the `n` eigenvalues.
+/// @param work The real workspace; any contents, reused freely between calls.
+/// @param iwork The integer workspace; any contents, reused freely between
+///   calls.
+/// @return `true` on success. `false` if the workspace is too small, or if
+///   LAPACK fails -- the eigendecomposition did not converge -- in which case
+///   @p a and @p w hold no meaningful values.
 template <blas_scalar T>
 bool syevd(std::size_t n, T *a, T *w, std::span<T> work,
            std::span<LapackInt> iwork) noexcept

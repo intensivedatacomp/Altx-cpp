@@ -184,3 +184,5 @@ ILP64
 eigen
 eigendecomposition
 jobz
+blas
+syevdWorkspaceSize

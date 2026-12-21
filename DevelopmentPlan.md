@@ -2573,8 +2573,11 @@ earlier drafts of this plan also called `?syev` and `?syevr`; `?syevr` was argue
 layout of `S` does not matter, but LAPACKE's row-major path transposes through a temporary it
 allocates on every call, and the column-major output already puts eigenvector `i` at
 `a[i * n .. i * n + n)`. **The caller owns the workspace**: `syevdWorkspaceSize` is queried once,
-and `syevd` takes it as two spans and returns `false`, without calling LAPACK, when they are too
-small -- the reference `xerbla` would otherwise stop the process. **Neither `gemm` nor `syevd`
+and `syevd` takes it as two spans and returns `false`, without calling LAPACK, when they are below
+the *documented* minimum (`1 + 6n + 2n^2` and `3 + 5n`, one of each for `n <= 1`) -- not the queried
+size, which may be larger and would cost a query per call. Refusing first matters: the reference
+`xerbla` stops the process, and `?syevd` writes `WORK(1)` before it checks `LWORK`, so an empty span
+crashes before any error is reported. **Neither `gemm` nor `syevd`
 throws.** The libraries are found as `BLAS::BLAS`, `LAPACK::LAPACK` and a `find_library` for
 `liblapacke`, which CMake has no module for, behind one `altx::linalg` interface target;
 `ALTX_BLAS_VENDOR` accepts only `OpenBLAS` until an image provides MKL or AOCL.
