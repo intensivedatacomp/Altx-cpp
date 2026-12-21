@@ -20,8 +20,9 @@
 ///     eigenvector `i` as the contiguous run `a[i * n .. i * n + n)` -- the
 ///     column of LAPACK's column-major output, read straight through;
 ///   * the caller owns the workspace: its size is queried once, exactly that
-///     much is enough, it can be reused across calls, and too little is
-///     reported as a failure rather than handed to LAPACK;
+///     much is enough, it can be reused across calls, and less than LAPACK's
+///     documented minimum is reported as a failure rather than handed to
+///     LAPACK;
 ///   * neither compute call can throw: they run inside the training and the
 ///     projection loops (DevelopmentPlan.md, "Exceptions, but not
 ///     everywhere").
@@ -166,6 +167,20 @@ std::vector<T> smallIntegers(std::size_t count, std::size_t offset)
         values[i] = static_cast<T>(static_cast<int>((offset + 3 * i) % 11) - 5);
     }
     return values;
+}
+
+/// @brief The smallest workspace the LAPACK documentation of `?syevd` allows
+///   for `jobz = 'V'`.
+/// @param n The order of the matrix.
+/// @return `1 + 6n + 2n^2` reals and `3 + 5n` integers, or one of each for
+///   `n <= 1`.
+linalg::SyevdWorkspaceSize documentedMinimum(std::size_t n)
+{
+    if (n <= 1)
+    {
+        return {1, 1};
+    }
+    return {1 + 6 * n + 2 * n * n, 3 + 5 * n};
 }
 
 /// @brief A random symmetric `n x n` matrix, row-major, entries in `[-1, 1]`.
@@ -521,10 +536,33 @@ TYPED_TEST(Syevd, WorkspaceQueryMeetsTheDocumentedMinimum)
     {
         const linalg::SyevdWorkspaceSize size =
             linalg::syevdWorkspaceSize<T>(n);
-        const std::size_t min_reals = n == 1 ? 1 : 1 + 6 * n + 2 * n * n;
-        const std::size_t min_integers = n == 1 ? 1 : 3 + 5 * n;
-        EXPECT_GE(size.reals, min_reals) << "n = " << n;
-        EXPECT_GE(size.integers, min_integers) << "n = " << n;
+        const linalg::SyevdWorkspaceSize minimum = documentedMinimum(n);
+        EXPECT_GE(size.reals, minimum.reals) << "n = " << n;
+        EXPECT_GE(size.integers, minimum.integers) << "n = " << n;
+    }
+}
+
+/// @brief The documented minimum is enough. The query may ask for more, but
+///   the minimum is what `syevd` can check without asking LAPACK, so it is
+///   the bound below which it refuses.
+TYPED_TEST(Syevd, DocumentedMinimumWorkspaceIsEnough)
+{
+    using T = TypeParam;
+    for (std::size_t n = 1; n <= 10; ++n)
+    {
+        const linalg::SyevdWorkspaceSize minimum = documentedMinimum(n);
+        std::vector<T> work(minimum.reals);
+        std::vector<linalg::LapackInt> iwork(minimum.integers);
+        const std::vector<T> matrix =
+            randomSymmetric<T>(n, 300 + static_cast<unsigned>(n));
+        std::vector<T> vectors = matrix;
+        std::vector<T> values(n);
+
+        ASSERT_TRUE(linalg::syevd<T>(n, vectors.data(), values.data(),
+                                     std::span<T>(work),
+                                     std::span<linalg::LapackInt>(iwork)))
+            << "n = " << n;
+        expectEigendecomposition<T>(n, matrix, vectors, values);
     }
 }
 
@@ -689,14 +727,16 @@ TYPED_TEST(Syevd, WorkspaceIsReusable)
     }
 }
 
-/// @brief A workspace smaller than the query asked for is a failure, reported
-///   by the return value before LAPACK is called -- so the matrix and the
-///   eigenvalues are left exactly as they were.
+/// @brief A workspace below the documented minimum is a failure, reported by
+///   the return value before LAPACK is called -- so the matrix and the
+///   eigenvalues are left exactly as they were, and LAPACK's `xerbla` never
+///   runs. (The *queried* size may be larger than the minimum; between the
+///   two, LAPACK accepts the call, so that is not a failure.)
 TYPED_TEST(Syevd, TooSmallWorkspaceFailsWithoutTouchingTheMatrix)
 {
     using T = TypeParam;
     constexpr std::size_t n = 4;
-    const linalg::SyevdWorkspaceSize size = linalg::syevdWorkspaceSize<T>(n);
+    const linalg::SyevdWorkspaceSize size = documentedMinimum(n);
     const std::vector<T> matrix = randomSymmetric<T>(n, 5);
     constexpr T untouched = T{-123};
 
