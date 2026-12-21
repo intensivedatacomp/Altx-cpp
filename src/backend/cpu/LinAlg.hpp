@@ -55,8 +55,7 @@ namespace linalg
 ///   `s` routines) and `double` (the `d` routines), and nothing else.
 /// @tparam T The candidate type.
 template <typename T>
-concept blas_scalar =
-    requires { requires std::same_as<T, float> || std::same_as<T, double>; };
+concept blas_scalar = (std::same_as<T, float> || std::same_as<T, double>);
 
 /// @brief LAPACK's integer type, for the integer workspace: 32 bits in an LP64
 ///   build, 64 in an ILP64 one.
@@ -165,8 +164,8 @@ SyevdWorkspaceSize syevdWorkspaceSize(std::size_t n)
     {
         return SyevdWorkspaceSize{1, 1};
     }
-    LapackInt N = static_cast<LapackInt>(n);
-    LapackInt lda = N;
+    LapackInt N_int = static_cast<LapackInt>(n);
+    LapackInt lda = N_int;
     LapackInt info;
     LapackInt lwork = -1;
     LapackInt liwork = -1;
@@ -176,25 +175,22 @@ SyevdWorkspaceSize syevdWorkspaceSize(std::size_t n)
     T work;
     if constexpr (std::same_as<T, float>)
     {
-        info = LAPACKE_ssyevd_work(LAPACK_COL_MAJOR, 'V', 'U', N, &a, lda, &w,
-                                   &work, lwork, &iwork, liwork);
+        info = LAPACKE_ssyevd_work(LAPACK_COL_MAJOR, 'V', 'U', N_int, &a, lda,
+                                   &w, &work, lwork, &iwork, liwork);
     }
     else
     {
-        info = LAPACKE_dsyevd_work(LAPACK_COL_MAJOR, 'V', 'U', N, &a, lda, &w,
-                                   &work, lwork, &iwork, liwork);
+        info = LAPACKE_dsyevd_work(LAPACK_COL_MAJOR, 'V', 'U', N_int, &a, lda,
+                                   &w, &work, lwork, &iwork, liwork);
     }
     if (info == 0)
     {
         return SyevdWorkspaceSize{static_cast<std::size_t>(work),
                                   static_cast<std::size_t>(iwork)};
     }
-    else
-    {
-        throw Error(std::format(
-            "There was an error in preparing LAPACK workspace, error code: {}",
-            info));
-    }
+    throw Error(std::format(
+        "There was an error in preparing LAPACK workspace, error code: {}",
+        info));
 }
 
 /// @brief All eigenvalues and eigenvectors of a symmetric `n x n` matrix, by
