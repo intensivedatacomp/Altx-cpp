@@ -190,3 +190,7 @@ LWORK
 LIWORK
 eigh
 LapackInt
+canonicalizeSign
+argmin
+eigenpairs
+tol
