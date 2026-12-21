@@ -29,13 +29,16 @@
 
 #pragma once
 
+#include <assert.h>
 #include <cblas.h>
 #include <lapacke.h>
 
 #include <concepts>
 #include <cstddef>
 #include <format>
+#include <limits>
 #include <span>
+#include <utility>
 
 #include "core/Exceptions.hpp"
 
@@ -113,6 +116,11 @@ void gemm(Transpose trans_a, Transpose trans_b, std::size_t m, std::size_t n,
           std::size_t k, T alpha, const T *a, std::size_t lda, const T *b,
           std::size_t ldb, T beta, T *c, std::size_t ldc) noexcept
 {
+    assert(!std::cmp_greater(n, std::numeric_limits<int>::max()));
+    assert(!std::cmp_greater(m, std::numeric_limits<int>::max()));
+    assert(!std::cmp_greater(k, std::numeric_limits<int>::max()));
+    assert(!std::cmp_greater(lda, std::numeric_limits<int>::max()));
+    assert(!std::cmp_greater(ldb, std::numeric_limits<int>::max()));
     CBLAS_TRANSPOSE tr_a =
         trans_a == Transpose::yes ? CblasTrans : CblasNoTrans;
     CBLAS_TRANSPOSE tr_b =
@@ -148,6 +156,11 @@ void gemm(Transpose trans_a, Transpose trans_b, std::size_t m, std::size_t n,
 template <blas_scalar T>
 SyevdWorkspaceSize syevdWorkspaceSize(std::size_t n)
 {
+    if (!std::in_range<LapackInt>(n))
+    {
+        throw Error(
+            std::format("The given n ({}) cannot fit to LAPACK int.", n));
+    }
     if (n <= 1)
     {
         return SyevdWorkspaceSize{1, 1};
@@ -215,6 +228,10 @@ template <blas_scalar T>
 bool syevd(std::size_t n, T *a, T *w, std::span<T> work,
            std::span<LapackInt> iwork) noexcept
 {
+    if (std::cmp_greater(n, std::numeric_limits<LapackInt>::max()))
+    {
+        n = std::numeric_limits<LapackInt>::max();
+    }
     if (n > 1 &&
         (work.size() < 1 + 6 * n + 2 * n * n || iwork.size() < 3 + 5 * n))
     {

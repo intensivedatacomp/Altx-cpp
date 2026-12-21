@@ -186,3 +186,6 @@ eigendecomposition
 jobz
 blas
 syevdWorkspaceSize
+LWORK
+LIWORK
+eigh
