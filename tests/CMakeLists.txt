@@ -23,6 +23,7 @@ add_executable(
     unit/test_dataset.cpp
     unit/test_communicator.cpp
     unit/test_linalg.cpp
+    unit/test_eigen.cpp
 )
 
 target_link_libraries(

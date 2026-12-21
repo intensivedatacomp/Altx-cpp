@@ -1906,6 +1906,12 @@ within a relative gap threshold** and reports the number, and the committed fixt
 have no such cases. Without this, an unreproducible comparison failure would be very hard to
 diagnose.
 
+Precisely: with `a <= b` the two smallest of the `|lambda_i|`, a window is counted when
+`b - a <= gap * max_i |lambda_i|`. The difference is of absolute values, because that is what the
+selection compares. It is scaled by the *largest* eigenvalue, the scale of the rounding error, and
+not by `b`: a rank-deficient window -- a constant series -- has two "zero" eigenvalues that are
+pure rounding noise, arbitrarily far apart relative to each other, and must be counted.
+
 #### Row-major, column-major, and one simplification
 
 `ALT-CPP`'s TODO list carried "rethink column and row major data storage" as an open problem. Much
@@ -2581,6 +2587,20 @@ crashes before any error is reported. **Neither `gemm` nor `syevd`
 throws.** The libraries are found as `BLAS::BLAS`, `LAPACK::LAPACK` and a `find_library` for
 `liblapacke`, which CMake has no module for, behind one `altx::linalg` interface target;
 `ALTX_BLAS_VENDOR` accepts only `OpenBLAS` until an image provides MKL or AOCL.
+
+`SymEigenSolver` settled five points, pinned by `test_eigen.cpp`. **It speaks `Real`**, not a
+template parameter, as everything above the wrapper does; it owns the `?syevd` workspace and a
+copy of the matrix, so `solve(std::span<const Real> matrix, std::span<Real> law)` only reads its
+input, and returns `bool` without throwing. **Ties go to the lower eigenvalue**: of two equal
+`|lambda|`, the first in ascending order wins, which is the one Python's `L.argmin()` takes.
+**The canonical sign breaks magnitude ties by the lowest index**, and is a free function,
+`canonicalizeSign`, because the Jacobi path needs it too. **The near-degeneracy gap is relative to
+the largest `|lambda|`**, not to the two compared -- see
+[near-degenerate eigenvalues](#near-degenerate-eigenvalues) -- with a default of
+`sqrt(epsilon)` of `Real`; a near-degenerate window still yields its law. **A non-finite matrix
+is a failure** like a non-converged one: `false`, the law untouched, counted. The counters are
+per instance, as the solver is per thread, and are summed after the loop -- integer addition, so
+the order does not matter.
 
 **LAPACK before Jacobi**, deliberately. The first comparison against Python should differ in as few
 respects as possible, and Python reaches LAPACK through `torch.linalg.eigh`. Introducing a
