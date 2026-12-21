@@ -27,6 +27,12 @@ public:
     std::size_t nearDegenerateCount() const noexcept;
     std::size_t failureCount() const noexcept;
     void resetCounts() noexcept;
+
+private:
+    std::size_t my_order;
+    Real my_relative_gap;
+    std::size_t my_near_degenerate;
+    std::size_t my_failure_count;
 };
 
 }  // namespace cpu
