@@ -9,6 +9,7 @@
 #include <ctime>
 #include <format>
 #include <span>
+#include <type_traits>
 
 #include "core/Exceptions.hpp"
 
@@ -103,6 +104,20 @@ template <blas_scalar T>
 bool syevd(std::size_t n, T *a, T *w, std::span<T> work,
            std::span<LapackInt> iwork) noexcept
 {
+    LapackInt info;
+    if constexpr (std::same_as<T, float>)
+    {
+        info = LAPACKE_ssyevd_work(LAPACK_COL_MAJOR, 'V', 'U', n, a, n, w,
+                                   work.data(), work.size(), iwork.data(),
+                                   iwork.size());
+    }
+    else
+    {
+        info = LAPACKE_dsyevd_work(LAPACK_COL_MAJOR, 'V', 'U', n, a, n, w,
+                                   work.data(), work.size(), iwork.data(),
+                                   iwork.size());
+    }
+    return info == 0 ? true : false;
 }
 
 }  // namespace linalg
