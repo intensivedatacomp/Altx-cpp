@@ -110,6 +110,10 @@ struct SyevdWorkspaceSize
 /// @param c `C`, `m x n`; overwritten with the result. Elements beyond column
 ///   `n` of each row are left untouched.
 /// @param ldc Leading dimension of `C`; at least `max(1, n)`.
+/// @pre Every dimension and leading dimension fits in an `int`, the BLAS
+///   integer. Checked by `assert` in debug builds only: the function cannot
+///   report an error, and clamping would compute a different product, so a
+///   caller that could exceed it must check first.
 template <blas_scalar T>
 void gemm(Transpose trans_a, Transpose trans_b, std::size_t m, std::size_t n,
           std::size_t k, T alpha, const T *a, std::size_t lda, const T *b,
@@ -151,7 +155,9 @@ void gemm(Transpose trans_a, Transpose trans_b, std::size_t m, std::size_t n,
 /// @tparam T The scalar type, `float` or `double`.
 /// @param n The order of the matrices to be solved.
 /// @return The element counts of the real and the integer workspace.
-/// @throws altx::Error If LAPACK rejects the query, with its `info` code.
+/// @throws altx::Error If @p n does not fit in
+/// altx::backend::cpu::linalg::LapackInt,
+///   or if LAPACK rejects the query, with its `info` code.
 template <blas_scalar T>
 SyevdWorkspaceSize syevdWorkspaceSize(std::size_t n)
 {
@@ -217,7 +223,8 @@ SyevdWorkspaceSize syevdWorkspaceSize(std::size_t n)
 /// @param work The real workspace; any contents, reused freely between calls.
 /// @param iwork The integer workspace; any contents, reused freely between
 ///   calls.
-/// @return `true` on success. `false` if the workspace is too small, or if
+/// @return `true` on success. `false` if @p n does not fit in LAPACK's
+///   integer, if the workspace is too small, or if
 ///   LAPACK fails -- the eigendecomposition did not converge -- in which case
 ///   @p a and @p w hold no meaningful values.
 template <blas_scalar T>

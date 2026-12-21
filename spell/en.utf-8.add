@@ -189,3 +189,4 @@ syevdWorkspaceSize
 LWORK
 LIWORK
 eigh
+LapackInt

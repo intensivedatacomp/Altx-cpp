@@ -23,6 +23,9 @@
 ///     much is enough, it can be reused across calls, and less than LAPACK's
 ///     documented minimum is reported as a failure rather than handed to
 ///     LAPACK;
+///   * an order or size that LAPACK's integer cannot hold is refused -- by
+///     an exception from the query, by `false` from `syevd` -- never wrapped
+///     into a different, smaller problem;
 ///   * neither compute call can throw: they run inside the training and the
 ///     projection loops (DevelopmentPlan.md, "Exceptions, but not
 ///     everywhere").
@@ -48,6 +51,7 @@
 #include <vector>
 
 #include "backend/cpu/LinAlg.hpp"
+#include "core/Exceptions.hpp"
 #include "core/Tensor.hpp"
 
 namespace
@@ -744,6 +748,51 @@ TYPED_TEST(Syevd, EmptyMatrixSucceedsAndWritesNothing)
                                  std::span<linalg::LapackInt>(iwork)));
     EXPECT_EQ(a[0], sentinel);
     EXPECT_EQ(values[0], sentinel);
+}
+
+/// @brief An order LAPACK's integer cannot hold is rejected by the query with
+///   an altx::Error -- before LAPACK sees a wrapped, possibly negative, `n`.
+TYPED_TEST(Syevd, WorkspaceQueryRejectsAnOrderLapackCannotHold)
+{
+    using T = TypeParam;
+    const std::size_t too_large =
+        static_cast<std::size_t>(
+            std::numeric_limits<linalg::LapackInt>::max()) +
+        1;
+    EXPECT_THROW(static_cast<void>(linalg::syevdWorkspaceSize<T>(too_large)),
+                 altx::Error);
+    EXPECT_THROW(static_cast<void>(linalg::syevdWorkspaceSize<T>(
+                     std::numeric_limits<std::size_t>::max())),
+                 altx::Error);
+}
+
+/// @brief An order LAPACK's integer cannot hold makes syevd() return `false`
+///   without touching anything -- not solve some other, smaller problem. The
+///   buffers are one element long; nothing may be read or written through
+///   them.
+TYPED_TEST(Syevd, RejectsAnOrderLapackCannotHold)
+{
+    using T = TypeParam;
+    constexpr T sentinel = T{-123};
+    std::vector<T> a(1, sentinel);
+    std::vector<T> values(1, sentinel);
+    std::vector<T> work(1);
+    std::vector<linalg::LapackInt> iwork(1);
+    const std::size_t too_large =
+        static_cast<std::size_t>(
+            std::numeric_limits<linalg::LapackInt>::max()) +
+        1;
+
+    for (const std::size_t n :
+         {too_large, std::numeric_limits<std::size_t>::max()})
+    {
+        EXPECT_FALSE(linalg::syevd<T>(n, a.data(), values.data(),
+                                      std::span<T>(work),
+                                      std::span<linalg::LapackInt>(iwork)))
+            << "n = " << n;
+        EXPECT_EQ(a[0], sentinel);
+        EXPECT_EQ(values[0], sentinel);
+    }
 }
 
 /// @brief Random symmetric matrices of every order the algorithm can produce,
