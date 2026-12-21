@@ -1,5 +1,6 @@
 #include "backend/cpu/SymEigenSolver.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <format>
 #include <limits>
@@ -14,7 +15,15 @@ namespace backend
 namespace cpu
 {
 
-void canonicalizeSign(std::span<Real> vector) noexcept {}
+void canonicalizeSign(std::span<Real> vector) noexcept
+{
+    Real max_element = *std::ranges::max_element(
+        vector, {}, [](Real x) { return std::abs(x); });
+    if (max_element < 0)
+    {
+        std::for_each(vector.begin(), vector.end(), [](Real &n) { n *= -1; });
+    }
+}
 
 SymEigenSolver::SymEigenSolver(std::size_t order, Real relative_gap)
     : my_order(order), my_relative_gap(relative_gap)
