@@ -18,12 +18,15 @@ add_library(altx::core ALIAS altx_core)
 # `core/Version.hpp` already uses.
 target_include_directories(altx_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+# `linalg` is PUBLIC because src/backend/cpu/LinAlg.hpp is a header of
+# templates: whoever includes it calls CBLAS and LAPACKE directly.
+#
 # `config` and `version` are PUBLIC: the standard level and `ALTX_SCALAR` are
 # part of what a header means, so a consumer compiled without them would see
 # different declarations. The other three are build policy for this target's
 # own translation units; every consumer already links them for itself.
 target_link_libraries(
     altx_core
-    PUBLIC altx::config altx::version
+    PUBLIC altx::config altx::version altx::linalg
     PRIVATE altx::warnings altx::sanitizers altx::coverage
 )

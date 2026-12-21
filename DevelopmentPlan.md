@@ -2168,7 +2168,7 @@ instantiation exists per binary, so templating the algorithm would buy nothing w
 compile time. A `float` build for the GPU is a different binary and a different image anyway.
 
 The one component that *is* templated is the BLAS and LAPACK wrapper (`src/backend/cpu/LinAlg.hpp`),
-because `ssyevr`/`dsyevr` and `sgemm`/`dgemm` need compile-time selection and because both paths
+because `ssyevd`/`dsyevd` and `sgemm`/`dgemm` need compile-time selection and because both paths
 should be unit tested in a single test binary regardless of `ALTX_SCALAR`. Everything above that
 wrapper says `Real`.
 
@@ -2527,7 +2527,7 @@ Two further notes on what milestone 0 turned out to need:
   [Everything is target-scoped](#everything-is-target-scoped) exist from the first commit rather
   than being retrofitted. `altx_hop` still waits for HIP.
 - `ALTX_BLAS_VENDOR` is **not** declared yet, and arrives with `find_package(BLAS)` in milestone
-  2. An option that nothing reads is a promise the build does not keep -- worse than a missing
+  2 (it did, with item 12). An option that nothing reads is a promise the build does not keep -- worse than a missing
   one, because it can be set and appear to have been obeyed.
 
 There is no `altx_core` yet: with one `main` and no `src/*.cpp`, the library would have no
@@ -2563,9 +2563,24 @@ variable-length archives pad with NaN and no NaN may survive. **The input must b
 
 | # | File | Proven by |
 | - | ---- | --------- |
-| 12 | `src/backend/cpu/LinAlg.hpp` -- traits, `gemm`, `syev` for `float`/`double` | `test_linalg.cpp`: GEMM against hand-computed products, both scalar types |
+| 12 | `src/backend/cpu/LinAlg.hpp` -- `blas_scalar`, `gemm`, `syevd` and its workspace query, for `float`/`double` | `test_linalg.cpp`: GEMM against hand-computed products and a triple loop, all transposes and leading dimensions; `syevd` on known and random matrices; both scalar types |
 | 13 | `src/backend/cpu/SymEigenSolver.{hpp,cpp}` -- **LAPACK path first**, plus canonical sign and the near-degeneracy counter | `test_eigen.cpp`: analytically known matrices; the canonical sign is stable under input sign flips |
 | 14 | `src/backend/cpu/Jacobi.hpp` -- the hand-written solver | `test_eigen_differential.cpp`: Jacobi against LAPACK over random symmetric matrices |
+
+`LinAlg` settled four points. **The LAPACK routine is `?syevd`** -- the one Python reaches, which
+earlier drafts of this plan also called `?syev` and `?syevr`; `?syevr` was argued against above.
+**It is called with `LAPACK_COL_MAJOR`**, never `LAPACK_ROW_MAJOR`: the input is symmetric, so the
+layout of `S` does not matter, but LAPACKE's row-major path transposes through a temporary it
+allocates on every call, and the column-major output already puts eigenvector `i` at
+`a[i * n .. i * n + n)`. **The caller owns the workspace**: `syevdWorkspaceSize` is queried once,
+and `syevd` takes it as two spans and returns `false`, without calling LAPACK, when they are below
+the *documented* minimum (`1 + 6n + 2n^2` and `3 + 5n`, one of each for `n <= 1`) -- not the queried
+size, which may be larger and would cost a query per call. Refusing first matters: the reference
+`xerbla` stops the process, and `?syevd` writes `WORK(1)` before it checks `LWORK`, so an empty span
+crashes before any error is reported. **Neither `gemm` nor `syevd`
+throws.** The libraries are found as `BLAS::BLAS`, `LAPACK::LAPACK` and a `find_library` for
+`liblapacke`, which CMake has no module for, behind one `altx::linalg` interface target;
+`ALTX_BLAS_VENDOR` accepts only `OpenBLAS` until an image provides MKL or AOCL.
 
 **LAPACK before Jacobi**, deliberately. The first comparison against Python should differ in as few
 respects as possible, and Python reaches LAPACK through `torch.linalg.eigh`. Introducing a
