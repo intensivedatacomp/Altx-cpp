@@ -1,3 +1,11 @@
+/// @file
+/// @brief Out-of-line members of altx::backend::cpu::SymEigenSolver and
+///   altx::backend::cpu::canonicalizeSign, declared in SymEigenSolver.hpp.
+///
+/// Compiled once into `altx_core`: the solver speaks altx::Real, not a
+/// template parameter, so it has one instantiation per binary
+/// (DevelopmentPlan.md, "Scalar type").
+
 #include "backend/cpu/SymEigenSolver.hpp"
 
 #include <algorithm>
@@ -69,6 +77,8 @@ Real SymEigenSolver::relativeGap() const noexcept { return my_relative_gap; }
 bool SymEigenSolver::solve(std::span<const Real> matrix,
                            std::span<Real> law) noexcept
 {
+    // NaN is not a legal value: refuse it before LAPACK, which need not
+    // report it, and before anything is written.
     for (std::size_t i = 0; i < matrix.size(); ++i)
     {
         if (!std::isfinite(matrix[i]))
@@ -77,6 +87,7 @@ bool SymEigenSolver::solve(std::span<const Real> matrix,
             return false;
         }
     }
+    // ?syevd overwrites its input, and the caller's matrix is const.
     my_A.assign(matrix.begin(), matrix.end());
     bool is_converged = linalg::syevd<Real>(my_order, my_A.data(), my_w.data(),
                                             my_work, my_iwork);
@@ -87,6 +98,7 @@ bool SymEigenSolver::solve(std::span<const Real> matrix,
         return false;
     }
 
+    // The first of equal |lambda| is the lower eigenvalue, as in Python.
     std::vector<Real>::iterator a_it =
         std::ranges::min_element(my_w, {}, [](Real x) { return std::abs(x); });
     std::vector<Real>::difference_type a_index =
@@ -97,6 +109,8 @@ bool SymEigenSolver::solve(std::span<const Real> matrix,
                 my_order, law.begin());
 
     canonicalizeSign(law);
+    // Near-degeneracy: b is the smallest |lambda| other than the chosen one,
+    // s the largest. A single eigenvalue has nothing to be close to.
     std::size_t a_idx = static_cast<std::size_t>(a_index);
     std::size_t b_idx = a_idx == 0 ? 1 : 0;
     std::size_t s_idx = 0;
