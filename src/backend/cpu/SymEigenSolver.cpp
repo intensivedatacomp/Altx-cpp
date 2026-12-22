@@ -98,7 +98,7 @@ bool SymEigenSolver::solve(std::span<const Real> matrix,
 
     canonicalizeSign(law);
     std::size_t a_idx = static_cast<std::size_t>(a_index);
-    std::size_t b_idx = 0;
+    std::size_t b_idx = a_idx == 0 ? 1 : 0;
     std::size_t s_idx = 0;
     if (my_order > 1)
     {
@@ -108,11 +108,11 @@ bool SymEigenSolver::solve(std::span<const Real> matrix,
             {
                 continue;
             }
-            if (std::abs(my_w[a_idx]) > std::abs(my_w[i]))
+            if (std::abs(my_w[b_idx]) > std::abs(my_w[i]))
             {
-                a_idx = i;
+                b_idx = i;
             }
-            if (std::abs(my_w[i]) < std::abs(my_w[s_idx]))
+            if (std::abs(my_w[s_idx]) < std::abs(my_w[i]))
             {
                 s_idx = i;
             }
