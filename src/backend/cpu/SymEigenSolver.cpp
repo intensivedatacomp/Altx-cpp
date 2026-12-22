@@ -9,7 +9,7 @@
 #include "backend/cpu/SymEigenSolver.hpp"
 
 #include <algorithm>
-#include <cmath>
+#include <cassert>
 #include <cstddef>
 #include <format>
 #include <iterator>
@@ -77,6 +77,8 @@ Real SymEigenSolver::relativeGap() const noexcept { return my_relative_gap; }
 bool SymEigenSolver::solve(std::span<const Real> matrix,
                            std::span<Real> law) noexcept
 {
+    assert(law.size() == my_order);
+    assert(matrix.size() == my_order * my_order);
     // NaN is not a legal value: refuse it before LAPACK, which need not
     // report it, and before anything is written.
     for (std::size_t i = 0; i < matrix.size(); ++i)
@@ -92,11 +94,13 @@ bool SymEigenSolver::solve(std::span<const Real> matrix,
     bool is_converged = linalg::syevd<Real>(my_order, my_A.data(), my_w.data(),
                                             my_work, my_iwork);
 
+    // LCOV_EXCL_START: Finite real symmetric matrices always converge.
     if (!is_converged)
     {
         ++my_failure_count;
         return false;
     }
+    // LCOV_EXCL_STOP
 
     // The first of equal |lambda| is the lower eigenvalue, as in Python.
     std::vector<Real>::iterator a_it =
@@ -138,7 +142,7 @@ bool SymEigenSolver::solve(std::span<const Real> matrix,
         }
     }
 
-    return is_converged;
+    return true;
 }
 std::size_t SymEigenSolver::nearDegenerateCount() const noexcept
 {
