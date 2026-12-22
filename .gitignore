@@ -11,6 +11,10 @@ spell/*.spl
 # remainder.
 .vscode
 
+# gdb's command history, saved by `set history save on` in the working
+# directory -- the clone, when gdb runs in the container (README.md).
+.gdb_history
+
 # Claude
 CLAUDE.md
 

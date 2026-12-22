@@ -95,13 +95,34 @@ docker run --rm --entrypoint bash --user $(id -u):$(id -g) -v $PWD:/workspace -w
 ```
 
 `gdb` is in `dev-cpu`, with the libstdc++ pretty-printers. It needs `ptrace`, and AddressSanitizer
-needs gdb to be able to disable address randomisation, so add the two security options:
+needs gdb to be able to disable address randomisation, so start an interactive container with the
+two security options:
 
 ```bash
 docker run --rm -it --cap-add=SYS_PTRACE --security-opt seccomp=unconfined \
     --user $(id -u):$(id -g) -v $PWD:/workspace -w /workspace \
     --entrypoint bash ghcr.io/intensivedatacomp/altx-cpp/dev-cpu:edge
-gdb --args build/cpu-omp-debug/tests/altx_unit_tests --gtest_filter='DataSet.*'
+```
+
+Inside it, rebuild and debug one test -- `--gtest_filter` takes a test name or a pattern such as
+`'SymEigenSolverTest.*'`:
+
+```bash
+cmake --build --preset cpu-omp-debug && \
+    gdb -iex 'set history save on' --args build/cpu-omp-debug/tests/altx_unit_tests \
+    --gtest_filter='SymEigenSolverTest.ReuseDoesNotLeakState'
+```
+
+`set history save on` keeps the command history across gdb sessions -- and so across containers,
+since the container's home directory is discarded with it. The history goes to `.gdb_history` in
+the working directory, which is the clone itself and is ignored by git; the arrow keys and
+`Ctrl-R` then reach the previous session's commands. To rebuild without leaving gdb at all, which
+also keeps the breakpoints, run the build from the gdb prompt: `run` notices the changed binary
+and re-reads it.
+
+```gdb
+shell cmake --build --preset cpu-omp-debug
+run
 ```
 
 Useful commands inside gdb:
