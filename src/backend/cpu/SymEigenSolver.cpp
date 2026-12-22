@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <format>
 #include <iterator>
 #include <limits>
@@ -88,38 +89,39 @@ bool SymEigenSolver::solve(std::span<const Real> matrix,
 
     std::vector<Real>::iterator a_it =
         std::ranges::min_element(my_w, {}, [](Real x) { return std::abs(x); });
-    std::vector<Real>::difference_type index =
+    std::vector<Real>::difference_type a_index =
         std::distance(my_w.begin(), a_it);
-    std::copy_n(
-        my_A.begin() +
-            (index * static_cast<std::vector<Real>::difference_type>(my_order)),
-        my_order, law.begin());
-    /*
-    Real a = *a_it;
-    std::vector<Real>::iterator second_smallest_it = my_w.begin() + 1;
-    std::nth_element(my_w.begin(), second_smallest_it, my_w.end(), [](Real a,
-    Real b) { return std::abs(a) < std::abs(b);
-            });
-    Real b = *second_smallest_it;
-    */
-    std::size_t a_idx = 0;
+    std::copy_n(my_A.begin() +
+                    (a_index *
+                     static_cast<std::vector<Real>::difference_type>(my_order)),
+                my_order, law.begin());
+
+    canonicalizeSign(law);
+    std::size_t a_idx = static_cast<std::size_t>(a_index);
     std::size_t b_idx = 0;
     std::size_t s_idx = 0;
-    for (std::size_t i = 0; i < my_w.size(); ++i)
+    if (my_order > 1)
     {
-        if (my_w[a_idx] < my_w[i])
+        for (std::size_t i = 0; i < my_w.size(); ++i)
         {
-            b_idx = a_idx;
-            a_idx = i;
+            if (i == a_idx)
+            {
+                continue;
+            }
+            if (std::abs(my_w[a_idx]) > std::abs(my_w[i]))
+            {
+                a_idx = i;
+            }
+            if (std::abs(my_w[i]) < std::abs(my_w[s_idx]))
+            {
+                s_idx = i;
+            }
         }
-        if (my_w[i] > my_w[s_idx])
+        if (std::abs(my_w[b_idx]) - std::abs(my_w[a_idx]) <=
+            my_relative_gap * std::abs(my_w[s_idx]))
         {
-            s_idx = i;
+            ++my_near_degenerate;
         }
-    }
-    if (my_w[b_idx] - my_w[a_idx] <= my_relative_gap * my_w[s_idx])
-    {
-        ++my_near_degenerate;
     }
 
     return is_converged;
