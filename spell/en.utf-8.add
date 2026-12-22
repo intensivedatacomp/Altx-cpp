@@ -195,3 +195,5 @@ argmin
 eigenpairs
 tol
 LCOV
+relativeGap
+resetCounts

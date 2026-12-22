@@ -125,9 +125,9 @@ private:
     /// The near-degeneracy threshold.
     Real my_relative_gap;
     /// Near-degenerate windows counted.
-    std::size_t my_near_degenerate;
+    std::size_t my_near_degenerate = 0;
     /// Failed solves counted.
-    std::size_t my_failure_count;
+    std::size_t my_failure_count = 0;
     /// The copy of the input that `?syevd` overwrites with the eigenvectors,
     /// eigenvector `i` at `[i * l, i * l + l)`.
     std::vector<Real> my_A;

@@ -32,19 +32,16 @@ void canonicalizeSign(std::span<Real> vector) noexcept
     {
         return;
     }
-    Real max_element = *std::ranges::max_element(
+    Real largest = *std::ranges::max_element(
         vector, {}, [](Real x) { return std::abs(x); });
-    if (max_element < 0)
+    if (largest < 0)
     {
         std::for_each(vector.begin(), vector.end(), [](Real &n) { n *= -1; });
     }
 }
 
 SymEigenSolver::SymEigenSolver(std::size_t order, Real relative_gap)
-    : my_order(order),
-      my_relative_gap(relative_gap),
-      my_near_degenerate(0),
-      my_failure_count(0)
+    : my_order(order), my_relative_gap(relative_gap)
 {
     if (my_order == 0)
     {
@@ -90,7 +87,7 @@ bool SymEigenSolver::solve(std::span<const Real> matrix,
         }
     }
     // ?syevd overwrites its input, and the caller's matrix is const.
-    my_A.assign(matrix.begin(), matrix.end());
+    std::copy(matrix.begin(), matrix.end(), my_A.begin());
     bool is_converged = linalg::syevd<Real>(my_order, my_A.data(), my_w.data(),
                                             my_work, my_iwork);
 
