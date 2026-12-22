@@ -19,7 +19,6 @@
 
 #pragma once
 
-#include <cmath>
 #include <cstddef>
 #include <span>
 #include <vector>

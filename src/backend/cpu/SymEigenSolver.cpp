@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cmath>
 #include <cstddef>
 #include <format>
 #include <iterator>
@@ -58,10 +59,10 @@ SymEigenSolver::SymEigenSolver(std::size_t order, Real relative_gap)
         throw ParameterError(
             "The relative gap has to be finite (i.e. not Nan nor infinite).");
     }
-    my_A.resize(my_order * my_order);
-    my_w.resize(my_order);
     linalg::SyevdWorkspaceSize workspace =
         linalg::syevdWorkspaceSize<Real>(my_order);
+    my_A.resize(my_order * my_order);
+    my_w.resize(my_order);
     my_work.resize(workspace.reals);
     my_iwork.resize(workspace.integers);
 }
