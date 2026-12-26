@@ -291,6 +291,39 @@ TYPED_TEST(EigenDifferentialTest, RandomEmbeddingsAgree)
     }
 }
 
+/// @brief Every window of seven samples from `{-1, 0, 1}`, embedded at order 4.
+///
+/// Quantised data does what random reals never do: diagonal elements that are
+/// zero or cancel exactly, repeated eigenvalues, zero rows. A convergence test
+/// whose scale can cancel to nearly nothing never finds such a matrix
+/// converged.
+TYPED_TEST(EigenDifferentialTest, SmallIntegerEmbeddingsAgree)
+{
+    using T = TypeParam;
+    constexpr std::size_t n = 4;
+    constexpr unsigned windows = 2187;  // 3^7
+    for (unsigned code = 0; code < windows; ++code)
+    {
+        SCOPED_TRACE(::testing::Message() << "window " << code);
+        std::vector<T> window(2 * n - 1);
+        unsigned rest = code;
+        for (T &sample : window)
+        {
+            sample = as<T>(as<int>(rest % 3U) - 1);
+            rest /= 3U;
+        }
+        std::vector<T> matrix(n * n);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            for (std::size_t j = 0; j < n; ++j)
+            {
+                matrix[i * n + j] = window[i + j];
+            }
+        }
+        expectAgreement(matrix, n);
+    }
+}
+
 /// @brief The laws agree with the reference solver's, in altx::Real, for both
 ///   kinds of matrix. Nearly all are compared: a random matrix is seldom
 ///   near-degenerate, so skipping many would mean the check is not one.
