@@ -2,6 +2,7 @@
 
 #include <unistd.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdlib>
@@ -71,9 +72,9 @@ bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
             v[i * n + j] = i == j ? T{1.0} : T{0.0};
         }
     }
-    std::size_t maxiter = 10;
-    std::size_t iter = 0;
-    for (iter = 0; iter < maxiter; ++iter)
+    std::size_t max_sweeps = 10;
+    std::size_t sweep_iter = 0;
+    for (sweep_iter = 0; sweep_iter < max_sweeps; ++sweep_iter)
     {
         for (std::size_t p = 0; p < n - 1; ++p)
         {
@@ -87,8 +88,10 @@ bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
                     jacobiRotation(a[p * n + p], a[q * n + q], a[p * n + q]);
                 for (std::size_t r = 0; r < n; ++r)
                 {
-                    v[r * n + p] = rot.c * v[r * n + p] - rot.s * v[r * n + q];
-                    v[r * n + q] = rot.s * v[r * n + p] + rot.c * v[r * n + q];
+                    T vpr = v[p * n + r];
+                    T vqr = v[q * n + r];
+                    v[p * n + r] = rot.c * vpr - rot.s * vqr;
+                    v[q * n + r] = rot.s * vpr + rot.c * vqr;
                 }
                 for (std::size_t r = 0; r < n; ++r)
                 {
@@ -102,10 +105,12 @@ bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
                     }
                     else
                     {
-                        a[r * n + p] =
-                            rot.c * a[r * n + p] - rot.s * a[r * n + q];
-                        a[r * n + q] =
-                            rot.s * a[r * n + p] + rot.c * a[r * n + q];
+                        T arp = a[r * n + p];
+                        T arq = a[r * n + q];
+                        a[r * n + p] = rot.c * arp - rot.s * arq;
+                        a[p * n + r] = rot.c * arp - rot.s * arq;
+                        a[r * n + q] = rot.s * arp + rot.c * arq;
+                        a[q * n + r] = rot.s * arp + rot.c * arq;
                     }
                 }
                 a[p * n + q] = T{0.0};
@@ -121,7 +126,18 @@ bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
     {
         w[i] = a[i * n + i];
     }
-    return iter < maxiter;
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        T *smallest_it = std::min_element(w + i, w + n);
+        std::size_t smallest_idx = static_cast<std::size_t>(smallest_it - w);
+        if (i != smallest_idx)
+        {
+            std::swap(w[i], w[smallest_idx]);
+            std::swap_ranges(&v[i * n], &v[i * n + n], &v[smallest_idx * n]);
+        }
+    }
+
+    return sweep_iter < max_sweeps;
 }
 
 }  // namespace linalg
