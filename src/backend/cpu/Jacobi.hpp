@@ -24,6 +24,10 @@ struct JacobiRotation
 template <typename T>
 JacobiRotation<T> jacobiRotation(T app, T aqq, T apq) noexcept
 {
+    if (apq == 0.0)
+    {
+        return JacobiRotation{T{1.0}, T{0.0}, T{0.0}};
+    }
     T tau = (aqq - app) / (2 * apq);
     T t = (tau >= 0 ? 1 : -1) / (std::abs(tau) + std::hypot(1.0, tau));
     T c = 1.0 / std::hypot(1.0, t);
