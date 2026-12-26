@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <ctime>
+#include <limits>
 
 namespace altx
 {
@@ -16,6 +17,8 @@ namespace cpu
 {
 namespace linalg
 {
+
+constexpr int relative_tolerance = 100;
 
 template <typename T>
 struct JacobiRotation
@@ -44,11 +47,15 @@ namespace
 template <typename T>
 bool isConverged(std::size_t n, T *a)
 {
+    T running_avg = T{0.0};
     for (std::size_t i = 0; i < n; ++i)
     {
         for (std::size_t j = i; j < n; ++j)
         {
-            if (i != j && std::abs(a[i * n + j]) > T{0.000001})
+            running_avg += a[i * n + j] / static_cast<T>(n);
+            T epsilon = std::numeric_limits<T>::epsilon();
+            if (i != j && std::abs(a[i * n + j] / running_avg) >
+                              relative_tolerance * epsilon)
             {
                 return false;
             }
