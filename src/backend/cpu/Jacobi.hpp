@@ -48,7 +48,7 @@ bool isConverged(std::size_t n, T *a)
     {
         for (std::size_t j = i; j < n; ++j)
         {
-            if (i != j && a[i * n + j] > T{1e-5})
+            if (i != j && std::abs(a[i * n + j]) > T{0.000001})
             {
                 return false;
             }
@@ -126,6 +126,10 @@ bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
             break;
         }
     }
+    if (sweep_iter >= max_sweeps)
+    {
+        return false;
+    }
     for (std::size_t i = 0; i < n; ++i)
     {
         w[i] = a[i * n + i];
@@ -141,7 +145,7 @@ bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
         }
     }
 
-    return sweep_iter < max_sweeps;
+    return true;
 }
 
 }  // namespace linalg
