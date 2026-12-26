@@ -24,6 +24,8 @@ add_executable(
     unit/test_communicator.cpp
     unit/test_linalg.cpp
     unit/test_eigen.cpp
+    unit/test_jacobi.cpp
+    unit/test_eigen_differential.cpp
 )
 
 target_link_libraries(

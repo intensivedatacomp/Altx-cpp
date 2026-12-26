@@ -2571,7 +2571,7 @@ variable-length archives pad with NaN and no NaN may survive. **The input must b
 | - | ---- | --------- |
 | 12 | `src/backend/cpu/LinAlg.hpp` -- `blas_scalar`, `gemm`, `syevd` and its workspace query, for `float`/`double` | `test_linalg.cpp`: GEMM against hand-computed products and a triple loop, all transposes and leading dimensions; `syevd` on known and random matrices; both scalar types |
 | 13 | `src/backend/cpu/SymEigenSolver.{hpp,cpp}` -- **LAPACK path first**, plus canonical sign and the near-degeneracy counter | `test_eigen.cpp`: analytically known matrices; the canonical sign is stable under input sign flips |
-| 14 | `src/backend/cpu/Jacobi.hpp` -- the hand-written solver | `test_eigen_differential.cpp`: Jacobi against LAPACK over random symmetric matrices |
+| 14 | `src/backend/cpu/Jacobi.hpp` -- the hand-written solver | `test_jacobi.cpp`: known, degenerate, badly scaled and non-finite matrices; `test_eigen_differential.cpp`: Jacobi against LAPACK over random symmetric matrices and embeddings |
 
 `LinAlg` settled four points. **The LAPACK routine is `?syevd`** -- the one Python reaches, which
 earlier drafts of this plan also called `?syev` and `?syevr`; `?syevr` was argued against above.
@@ -2601,6 +2601,17 @@ the largest `|lambda|`**, not to the two compared -- see
 is a failure** like a non-converged one: `false`, the law untouched, counted. The counters are
 per instance, as the solver is per thread, and are summed after the loop -- integer addition, so
 the order does not matter.
+
+`Jacobi` settled four points, pinned by `test_jacobi.cpp`. **It has the output contract of
+`syevd`** -- ascending signed eigenvalues, vector `i` contiguous at `v[i * n]` -- so the selection
+in `SymEigenSolver`, with its tie rule and its near-degeneracy count, works on either. Ordering
+costs a few swaps the algorithm does not strictly need; whether that matters is a stage 4
+measurement. **It is stateless and a template on the scalar type**: the caller passes the matrix,
+which is overwritten, and room for the values and the vectors. **It is scale-invariant**: the
+convergence test may not square an element, which in `float` underflows to zero, and so looks
+converged, already for elements around `1e-23`. **A non-finite matrix returns `false`**, checked by
+the kernel itself, since an infinity on the diagonal of a diagonal matrix looks converged. Choosing
+between the two paths at run time is not part of item 14.
 
 **LAPACK before Jacobi**, deliberately. The first comparison against Python should differ in as few
 respects as possible, and Python reaches LAPACK through `torch.linalg.eigh`. Introducing a
