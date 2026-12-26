@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdlib>
+#include <ctime>
 
 namespace altx
 {
@@ -37,6 +38,25 @@ JacobiRotation<T> jacobiRotation(T app, T aqq, T apq) noexcept
     return JacobiRotation{c, s, t};
 }
 
+namespace
+{
+template <typename T>
+bool isConverged(std::size_t n, T *a)
+{
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        for (std::size_t j = i; j < n; ++j)
+        {
+            if (i != j && a[i * n + j] > T{1e-5})
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+}  // namespace
+
 template <typename T>
 bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
 {
@@ -51,7 +71,7 @@ bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
             v[i * n + j] = i == j ? T{1.0} : T{0.0};
         }
     }
-    std::size_t maxiter = 1;
+    std::size_t maxiter = 10;
     std::size_t iter = 0;
     for (iter = 0; iter < maxiter; ++iter)
     {
@@ -70,12 +90,36 @@ bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
                     v[r * n + p] = rot.c * v[r * n + p] - rot.s * v[r * n + q];
                     v[r * n + q] = rot.s * v[r * n + p] + rot.c * v[r * n + q];
                 }
+                for (std::size_t r = 0; r < n; ++r)
+                {
+                    if (r == p)
+                    {
+                        a[p * n + p] -= rot.t * a[p * n + q];
+                    }
+                    else if (r == q)
+                    {
+                        a[q * n + q] += rot.t * a[p * n + q];
+                    }
+                    else
+                    {
+                        a[r * n + p] =
+                            rot.c * a[r * n + p] - rot.s * a[r * n + q];
+                        a[r * n + q] =
+                            rot.s * a[r * n + p] + rot.c * a[r * n + q];
+                    }
+                }
+                a[p * n + q] = T{0.0};
+                a[q * n + p] = T{0.0};
             }
+        }
+        if (isConverged(n, a))
+        {
+            break;
         }
     }
     for (std::size_t i = 0; i < n; ++i)
     {
-        w[i] = v[i * n + i];
+        w[i] = a[i * n + i];
     }
     return iter < maxiter;
 }
