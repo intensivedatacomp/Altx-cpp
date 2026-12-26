@@ -70,6 +70,10 @@ bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
         for (std::size_t j = 0; j < n; ++j)
         {
             v[i * n + j] = i == j ? T{1.0} : T{0.0};
+            if (!std::isfinite(a[i * n + j]))
+            {
+                return false;
+            }
         }
     }
     std::size_t max_sweeps = 10;
