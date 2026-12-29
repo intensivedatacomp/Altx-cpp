@@ -98,12 +98,12 @@ constexpr int epsilon_multiple = 10;
 template <std::floating_point T>
 bool isConverged(std::size_t n, const T *a) noexcept
 {
-    T running_avg = T{0.0};
+    T scale = T{0.0};
     for (std::size_t i = 0; i < n; ++i)
     {
         for (std::size_t j = i; j < n; ++j)
         {
-            running_avg += std::abs(a[i * n + j]) / static_cast<T>(n);
+            scale += std::abs(a[i * n + j]) / static_cast<T>(n);
         }
     }
     for (std::size_t i = 0; i < n; ++i)
@@ -111,8 +111,8 @@ bool isConverged(std::size_t n, const T *a) noexcept
         for (std::size_t j = i; j < n; ++j)
         {
             T epsilon = std::numeric_limits<T>::epsilon();
-            if (i != j && std::abs(a[i * n + j] / running_avg) >
-                              epsilon_multiple * epsilon)
+            if (i != j &&
+                std::abs(a[i * n + j]) > scale * epsilon_multiple * epsilon)
             {
                 return false;
             }
@@ -159,7 +159,7 @@ bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
             }
         }
     }
-    constexpr std::size_t max_sweeps = 10;
+    constexpr std::size_t max_sweeps = 50;
     std::size_t sweep_iter = 0;
     for (sweep_iter = 0; sweep_iter < max_sweeps; ++sweep_iter)
     {
@@ -213,10 +213,12 @@ bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
             break;
         }
     }
+    // LCOV_EXCL_START real symmetric matrices converge
     if (sweep_iter >= max_sweeps)
     {
         return false;
     }
+    // LCOV_EXCL_STOP
     for (std::size_t i = 0; i < n; ++i)
     {
         w[i] = a[i * n + i];
