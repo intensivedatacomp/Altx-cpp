@@ -221,3 +221,5 @@ extractFeatures
 FakeBackend
 CpuBackend
 allReduceSum
+eigenproblems
+NumericalError

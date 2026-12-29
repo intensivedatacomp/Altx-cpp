@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <span>
 
 #include "core/Laws.hpp"
 #include "core/Parameters.hpp"
@@ -38,8 +39,6 @@ namespace backend
 class LawStore
 {
 public:
-    /// @brief Nothing to set up; implementations do their own.
-    LawStore() = default;
     /// @brief Not movable: a polymorphic base would slice.
     /// @param other Unused; deleted.
     LawStore(LawStore &&other) = delete;
@@ -47,6 +46,8 @@ public:
     LawStore(const LawStore &) = delete;
     /// @brief The triplet the laws were extracted with.
     /// @return A copy of the triplet.
+    LawStore &operator=(const LawStore &) = delete;
+    LawStore &operator=(LawStore &&other) = delete;
     virtual RLK rlk() const noexcept = 0;
     /// @brief The number of channels.
     /// @return `m`, at least 1.
@@ -56,6 +57,10 @@ public:
     virtual std::size_t count() const noexcept = 0;
     /// @brief Virtual, so a handle can be owned through the base.
     virtual ~LawStore() = default;
+
+protected:
+    /// @brief Nothing to set up; implementations do their own.
+    LawStore() = default;
 };
 
 /// @brief One instance projected onto every law: the matrix `M` of each
@@ -71,8 +76,6 @@ public:
 class Projection
 {
 public:
-    /// @brief Nothing to set up; implementations do their own.
-    Projection() = default;
     /// @brief Not copyable: a polymorphic base would slice.
     Projection(const Projection &) = delete;
     /// @brief Not movable: a polymorphic base would slice.
@@ -97,6 +100,10 @@ public:
     virtual std::size_t laws() const noexcept = 0;
     /// @brief Virtual, so a handle can be owned through the base.
     virtual ~Projection() = default;
+
+protected:
+    /// @brief Nothing to set up; implementations do their own.
+    Projection() = default;
 };
 
 /// @brief What training on one triplet yields: the laws, and two counters to
@@ -109,11 +116,11 @@ struct Extraction
     /// The laws; never null when Backend::extractLaws() returns.
     std::unique_ptr<LawStore> laws;
     /// Eigenproblems that were not solved. Their windows gave no law.
-    std::uint64_t failures;
+    std::uint64_t failures = 0;
     /// Solved eigenproblems whose two smallest `|lambda|` were too close to
     /// choose between reliably (DevelopmentPlan.md, "Near-degenerate
     /// eigenvalues"). That alone does not discard a window.
-    std::uint64_t near_degenerate;
+    std::uint64_t near_degenerate = 0;
 };
 
 /// @brief Where the arithmetic happens: the three compute stages, and the
@@ -131,8 +138,6 @@ struct Extraction
 class Backend
 {
 public:
-    /// @brief Nothing to set up; implementations do their own.
-    Backend() = default;
     /// @brief Not copyable: a polymorphic base would slice.
     Backend(const Backend &) = delete;
     /// @brief Not movable: a polymorphic base would slice.
@@ -187,7 +192,8 @@ public:
     /// @throws altx::Error If a class has no laws.
     /// @throws altx::NumericalError If a feature is not finite.
     virtual Tensor<Real> extractFeatures(
-        const Projection &, std::span<const std::int32_t> class_labels,
+        const Projection &projection,
+        std::span<const std::int32_t> class_labels,
         std::span<const ExtractionMethod> methods) const = 0;
     /// @brief Brings laws from host memory into the backend's.
     /// @param laws The laws. By value, so that a backend on the host can take
@@ -197,14 +203,18 @@ public:
     /// @brief Copies laws, which this backend handed out, to host memory: to
     ///   write them to a file, or to exchange them between ranks.
     /// @return The laws, in the same order.
-    virtual Laws download(const LawStore &) const = 0;
+    virtual Laws download(const LawStore &laws) const = 0;
     /// @brief Evaluates a projection, which this backend handed out, in full.
     ///
     /// For `--save-multiplied` and the tests only: the result may be gigabytes.
     /// @return `M` before squaring, `(channels, rows, laws)`.
-    virtual Tensor<Real> download(const Projection &) const = 0;
+    virtual Tensor<Real> download(const Projection &projection) const = 0;
     /// @brief Virtual, so a backend can be owned through the base.
     virtual ~Backend() = default;
+
+protected:
+    /// @brief Nothing to set up; implementations do their own.
+    Backend() = default;
 };
 
 }  // namespace backend
