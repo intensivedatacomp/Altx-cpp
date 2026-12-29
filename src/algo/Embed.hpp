@@ -20,6 +20,7 @@
 
 #pragma once
 
+#include <cassert>
 #include <cstddef>
 #include <span>
 
@@ -43,8 +44,8 @@ namespace algo
 /// @return `(length - r) / k + 1`, or 0 if @p length is below `r`.
 inline std::size_t windowCount(std::size_t length, const RLK &rlk) noexcept
 {
-    std::size_t r = static_cast<std::size_t>(rlk.r());
-    std::size_t k = static_cast<std::size_t>(rlk.k());
+    const std::size_t r = static_cast<std::size_t>(rlk.r());
+    const std::size_t k = static_cast<std::size_t>(rlk.k());
     if (r > length)
     {
         return 0;
@@ -64,9 +65,9 @@ inline std::size_t windowCount(std::size_t length, const RLK &rlk) noexcept
 /// @return `(length - (l-1)*step - 1) / k + 1`, or 0 if not even one row fits.
 inline std::size_t rowCount(std::size_t length, const RLK &rlk) noexcept
 {
-    std::size_t l = static_cast<std::size_t>(rlk.l());
-    std::size_t k = static_cast<std::size_t>(rlk.k());
-    std::size_t step = static_cast<std::size_t>(rlk.step());
+    const std::size_t l = static_cast<std::size_t>(rlk.l());
+    const std::size_t k = static_cast<std::size_t>(rlk.k());
+    const std::size_t step = static_cast<std::size_t>(rlk.step());
     if (length < step * (l - 1) + 1)
     {
         return 0;
@@ -88,9 +89,10 @@ inline std::size_t rowCount(std::size_t length, const RLK &rlk) noexcept
 inline void embedWindow(std::span<const Real> series, const RLK &rlk,
                         std::size_t window, std::span<Real> matrix) noexcept
 {
-    std::size_t l = static_cast<std::size_t>(rlk.l());
-    std::size_t k = static_cast<std::size_t>(rlk.k());
-    std::size_t step = static_cast<std::size_t>(rlk.step());
+    assert(window < windowCount(series.size(), rlk));
+    const std::size_t l = static_cast<std::size_t>(rlk.l());
+    const std::size_t k = static_cast<std::size_t>(rlk.k());
+    const std::size_t step = static_cast<std::size_t>(rlk.step());
     for (std::size_t i = 0; i < l; ++i)
     {
         for (std::size_t j = 0; j < l; ++j)
@@ -118,10 +120,10 @@ inline void embedRows(std::span<const Real> series, const RLK &rlk,
                       std::size_t first, std::size_t count,
                       std::span<Real> rows) noexcept
 {
-    std::size_t r = static_cast<std::size_t>(rlk.r());
-    std::size_t l = static_cast<std::size_t>(rlk.l());
-    std::size_t k = static_cast<std::size_t>(rlk.k());
-    std::size_t step = (r - 1) / (2 * l - 2);
+    assert(first + count <= rowCount(series.size(), rlk));
+    const std::size_t l = static_cast<std::size_t>(rlk.l());
+    const std::size_t k = static_cast<std::size_t>(rlk.k());
+    const std::size_t step = static_cast<std::size_t>(rlk.step());
     for (std::size_t i = 0; i < count; ++i)
     {
         std::size_t row_idx = first + i;
