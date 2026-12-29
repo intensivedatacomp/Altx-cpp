@@ -39,6 +39,17 @@ inline std::size_t rowCount(std::size_t length, const RLK &rlk) noexcept
 inline void embedWindow(std::span<const Real> series, const RLK &rlk,
                         std::size_t window, std::span<Real> matrix) noexcept
 {
+    std::size_t r = static_cast<std::size_t>(rlk.r());
+    std::size_t l = static_cast<std::size_t>(rlk.l());
+    std::size_t k = static_cast<std::size_t>(rlk.k());
+    std::size_t step = (r - 1) / (2 * l - 2);
+    for (std::size_t i = 0; i < l; ++i)
+    {
+        for (std::size_t j = 0; j < l; ++j)
+        {
+            matrix[i * l + j] = series[window * k + (i + j) * step];
+        }
+    }
 }
 
 inline void embedRows(std::span<const Real> series, const RLK &rlk,
