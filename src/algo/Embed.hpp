@@ -2,7 +2,6 @@
 #pragma once
 
 #include <cstddef>
-#include <iostream>
 #include <span>
 
 #include "core/RLK.hpp"
@@ -17,11 +16,11 @@ inline std::size_t windowCount(std::size_t length, const RLK &rlk) noexcept
 {
     std::size_t r = static_cast<std::size_t>(rlk.r());
     std::size_t k = static_cast<std::size_t>(rlk.k());
-    if (r >= length)
+    if (r > length)
     {
         return 0;
     }
-    return (length - r + 1) / k + 1;
+    return (length - r) / k + 1;
 }
 
 inline std::size_t rowCount(std::size_t length, const RLK &rlk) noexcept
@@ -37,13 +36,14 @@ inline std::size_t rowCount(std::size_t length, const RLK &rlk) noexcept
     return (length - step * (l - 1) - 1) / k + 1;
 }
 
-void embedWindow(std::span<const Real> series, const RLK &rlk,
-                 std::size_t window, std::span<Real> matrix) noexcept
+inline void embedWindow(std::span<const Real> series, const RLK &rlk,
+                        std::size_t window, std::span<Real> matrix) noexcept
 {
 }
 
-void embedRows(std::span<const Real> series, const RLK &rlk, std::size_t first,
-               std::size_t count, std::span<Real> rows) noexcept
+inline void embedRows(std::span<const Real> series, const RLK &rlk,
+                      std::size_t first, std::size_t count,
+                      std::span<Real> rows) noexcept
 {
 }
 
