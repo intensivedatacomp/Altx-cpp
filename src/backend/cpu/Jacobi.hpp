@@ -22,14 +22,11 @@
 
 #pragma once
 
-#include <unistd.h>
-
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <cstdlib>
-#include <ctime>
 #include <limits>
+#include <utility>
 
 namespace altx
 {
@@ -39,10 +36,6 @@ namespace cpu
 {
 namespace linalg
 {
-
-/// @brief How small an off-diagonal element must be to count as zero, in units
-///   of the epsilon of the scalar type and relative to the scale of the matrix.
-constexpr int relative_tolerance = 100;
 
 /// @brief The plane rotation `J = [[c, s], [-s, c]]`.
 /// @tparam T The scalar type, `float` or `double`.
@@ -85,8 +78,12 @@ JacobiRotation<T> jacobiRotation(T app, T aqq, T apq) noexcept
     return JacobiRotation{c, s, t};
 }
 
-namespace
+namespace detail
 {
+/// @brief How small an off-diagonal element must be to count as zero, in units
+///   of the epsilon of the scalar type and relative to the scale of the matrix.
+constexpr int epsilon_multiple = 10;
+
 /// @brief Whether every off-diagonal element is negligible, so that the
 ///   diagonal holds the eigenvalues.
 ///
@@ -98,17 +95,23 @@ namespace
 /// @param a The symmetric matrix, `n x n`; only its upper triangle is read.
 /// @return `true` if the iteration can stop.
 template <typename T>
-bool isConverged(std::size_t n, T *a)
+bool isConverged(std::size_t n, const T *a) noexcept
 {
     T running_avg = T{0.0};
     for (std::size_t i = 0; i < n; ++i)
     {
         for (std::size_t j = i; j < n; ++j)
         {
-            running_avg += a[i * n + j] / static_cast<T>(n);
+            running_avg += std::abs(a[i * n + j]) / static_cast<T>(n);
+        }
+    }
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        for (std::size_t j = i; j < n; ++j)
+        {
             T epsilon = std::numeric_limits<T>::epsilon();
             if (i != j && std::abs(a[i * n + j] / running_avg) >
-                              relative_tolerance * epsilon)
+                              epsilon_multiple * epsilon)
             {
                 return false;
             }
@@ -116,7 +119,7 @@ bool isConverged(std::size_t n, T *a)
     }
     return true;
 }
-}  // namespace
+}  // namespace detail
 
 /// @brief All eigenvalues and eigenvectors of a symmetric `n x n` matrix, by
 ///   cyclic Jacobi iteration.
@@ -155,7 +158,7 @@ bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
             }
         }
     }
-    std::size_t max_sweeps = 10;
+    constexpr std::size_t max_sweeps = 10;
     std::size_t sweep_iter = 0;
     for (sweep_iter = 0; sweep_iter < max_sweeps; ++sweep_iter)
     {
@@ -204,7 +207,7 @@ bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
                 a[q * n + p] = T{0.0};
             }
         }
-        if (isConverged(n, a))
+        if (detail::isConverged(n, a))
         {
             break;
         }
