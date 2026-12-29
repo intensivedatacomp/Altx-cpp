@@ -86,10 +86,10 @@ public:
                 {
                     if (!std::isfinite(my_vectors(i, j, n)))
                     {
-                        throw Error(
-                            std::format("Non finite value found at m: {}, l: "
-                                        "{}, n_law: {}.",
-                                        i, j, n));
+                        throw Error(std::format(
+                            "Non finite value found at channel {}, component "
+                            "{}, law {}.",
+                            i, j, n));
                     }
                 }
             }
