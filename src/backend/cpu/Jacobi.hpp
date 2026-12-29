@@ -24,6 +24,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <concepts>
 #include <cstddef>
 #include <limits>
 #include <utility>
@@ -39,7 +40,7 @@ namespace linalg
 
 /// @brief The plane rotation `J = [[c, s], [-s, c]]`.
 /// @tparam T The scalar type, `float` or `double`.
-template <typename T>
+template <std::floating_point T>
 struct JacobiRotation
 {
     /// The cosine of the angle; positive.
@@ -61,7 +62,7 @@ struct JacobiRotation
 /// @param aqq The second diagonal element.
 /// @param apq The off-diagonal element.
 /// @return The rotation; exactly the identity if @p apq is zero.
-template <typename T>
+template <std::floating_point T>
 JacobiRotation<T> jacobiRotation(T app, T aqq, T apq) noexcept
 {
     if (apq == T{0.0})
@@ -94,7 +95,7 @@ constexpr int epsilon_multiple = 10;
 /// @param n The order of the matrix.
 /// @param a The symmetric matrix, `n x n`; only its upper triangle is read.
 /// @return `true` if the iteration can stop.
-template <typename T>
+template <std::floating_point T>
 bool isConverged(std::size_t n, const T *a) noexcept
 {
     T running_avg = T{0.0};
@@ -138,7 +139,7 @@ bool isConverged(std::size_t n, const T *a) noexcept
 ///   iteration did not converge, in which case @p a, @p w and @p v hold no
 ///   meaningful values.
 /// @pre @p a, @p w and @p v do not overlap.
-template <typename T>
+template <std::floating_point T>
 bool jacobiEigen(std::size_t n, T *a, T *w, T *v) noexcept
 {
     if (n == 0)
