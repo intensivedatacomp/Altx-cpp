@@ -86,8 +86,7 @@ inline std::size_t rowCount(std::size_t length, const RLK &rlk) noexcept
 /// @param window The index of the window; it starts at sample `window * k`.
 /// @param matrix Receives the `l x l` matrix, contiguous.
 /// @pre `window < windowCount(series.size(), rlk)` and
-///   `matrix.size() == l * l`. Only the first is checked, by `assert` in debug
-///   builds.
+///   `matrix.size() == l * l`. Checked by `assert` in debug builds only.
 inline void embedWindow(std::span<const Real> series, const RLK &rlk,
                         std::size_t window, std::span<Real> matrix) noexcept
 {
@@ -118,8 +117,7 @@ inline void embedWindow(std::span<const Real> series, const RLK &rlk,
 /// @param count The number of rows; zero writes nothing.
 /// @param rows Receives the `count x l` block; row `first` comes first.
 /// @pre `first + count <= rowCount(series.size(), rlk)` and
-///   `rows.size() == count * l`. Only the first is checked, by `assert` in
-///   debug builds.
+///   `rows.size() == count * l`. Checked by `assert` in debug builds only.
 inline void embedRows(std::span<const Real> series, const RLK &rlk,
                       std::size_t first, std::size_t count,
                       std::span<Real> rows) noexcept
