@@ -59,9 +59,8 @@ public:
     {
         if (my_vectors.rank() != 3)
         {
-            throw Error(
-                std::format("Non-empty tensors must have rank 3, got {}.",
-                            my_vectors.rank()));
+            throw Error(std::format("The laws must have rank 3, got {}.",
+                                    my_vectors.rank()));
         }
         if (my_vectors.shape()[0] == 0)
         {
@@ -69,7 +68,7 @@ public:
         }
         if (my_vectors.shape()[1] != static_cast<std::size_t>(my_rlk.l()))
         {
-            throw Error(std::format("vectors.shape[1] ({}) must be l ({}).",
+            throw Error(std::format("The laws have {} components, but l is {}.",
                                     my_vectors.shape()[1], my_rlk.l()));
         }
         if (my_vectors.shape()[2] != my_classes.size())
@@ -83,14 +82,14 @@ public:
         {
             for (std::size_t j = 0; j < my_vectors.shape()[1]; ++j)
             {
-                for (std::size_t k = 0; k < my_vectors.shape()[2]; ++k)
+                for (std::size_t n = 0; n < my_vectors.shape()[2]; ++n)
                 {
-                    if (!std::isfinite(my_vectors(i, j, k)))
+                    if (!std::isfinite(my_vectors(i, j, n)))
                     {
                         throw Error(
                             std::format("Non finite value found at m: {}, l: "
                                         "{}, n_law: {}.",
-                                        i, j, k));
+                                        i, j, n));
                     }
                 }
             }
@@ -127,7 +126,7 @@ public:
     std::size_t channels() const noexcept { return my_vectors.shape()[0]; }
     /// @brief The number of laws per channel.
     /// @return `n_laws`; 0 for an empty slice.
-    std::size_t count() const noexcept { return my_vectors.shape()[2]; }
+    std::size_t count() const noexcept { return my_classes.size(); }
 
 private:
     /// The triplet.
