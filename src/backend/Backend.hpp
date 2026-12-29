@@ -44,10 +44,15 @@ public:
     LawStore(LawStore &&other) = delete;
     /// @brief Not copyable: a polymorphic base would slice.
     LawStore(const LawStore &) = delete;
+    /// @brief Not copyable: a polymorphic base would slice.
+    /// @return Never; deleted.
+    LawStore &operator=(const LawStore &) = delete;
+    /// @brief Not movable: a polymorphic base would slice.
+    /// @param other Unused; deleted.
+    /// @return Never; deleted.
+    LawStore &operator=(LawStore &&other) = delete;
     /// @brief The triplet the laws were extracted with.
     /// @return A copy of the triplet.
-    LawStore &operator=(const LawStore &) = delete;
-    LawStore &operator=(LawStore &&other) = delete;
     virtual RLK rlk() const noexcept = 0;
     /// @brief The number of channels.
     /// @return `m`, at least 1.
@@ -63,9 +68,8 @@ protected:
     LawStore() = default;
 };
 
-/// @brief One instance projected onto every law: the matrix `M` of each
-/// channel,
-///   which need not exist.
+/// @brief One instance projected onto every law: the matrix `M` of
+///   each channel, which need not exist.
 ///
 /// `M` may be gigabytes for a single instance, so this is a handle that tells
 /// only the shape. A backend may evaluate it lazily, a block of rows at a time
@@ -181,8 +185,7 @@ public:
     /// @brief Reduces a projection to features: squares it, splits the laws by
     ///   class, takes the quantile over the laws and the statistic over the
     ///   rows.
-    ///
-    /// The first argument is a projection this backend handed out.
+    /// @param projection A projection this backend handed out.
     /// @param class_labels The classes, in the order of the feature columns.
     ///   Given rather than derived from the laws, since a class without laws
     ///   would silently shift the columns.
@@ -200,13 +203,15 @@ public:
     ///   over the buffer.
     /// @return The handle; never null.
     virtual std::unique_ptr<LawStore> upload(Laws laws) const = 0;
-    /// @brief Copies laws, which this backend handed out, to host memory: to
-    ///   write them to a file, or to exchange them between ranks.
+    /// @brief Copies laws to host memory: to write them to a file, or to
+    ///   exchange them between ranks.
+    /// @param laws Laws this backend handed out; left as they are.
     /// @return The laws, in the same order.
     virtual Laws download(const LawStore &laws) const = 0;
-    /// @brief Evaluates a projection, which this backend handed out, in full.
+    /// @brief Evaluates a projection in full.
     ///
     /// For `--save-multiplied` and the tests only: the result may be gigabytes.
+    /// @param projection A projection this backend handed out.
     /// @return `M` before squaring, `(channels, rows, laws)`.
     virtual Tensor<Real> download(const Projection &projection) const = 0;
     /// @brief Virtual, so a backend can be owned through the base.

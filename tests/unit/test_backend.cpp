@@ -386,9 +386,12 @@ TEST(Backend, DownloadsAProjection)
 }
 
 /// @brief The counters start at zero when nothing is said about them.
+///
+/// Without braces on purpose: a `const` object may be declared this way only if
+/// every member has a default, so an indeterminate counter does not compile.
 TEST(Extraction, CountsNothingByDefault)
 {
-    const Extraction extraction{};
+    const Extraction extraction;
     EXPECT_EQ(extraction.laws, nullptr);
     EXPECT_EQ(extraction.failures, 0U);
     EXPECT_EQ(extraction.near_degenerate, 0U);
