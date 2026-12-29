@@ -94,9 +94,9 @@ The algorithm has three compute-heavy stages, and these are the virtual boundari
 
 | Stage                                          | Work                                              | Cost centre           |
 | ---------------------------------------------- | ------------------------------------------------- | --------------------- |
-| `extractLaws(dataset, rlk) -> P, P_classes`    | many tiny `l x l` symmetric eigenproblems         | training bottleneck   |
-| `project(instance, P, rlk) -> M`               | one GEMM per channel                              | transform bottleneck  |
-| `extractFeatures(M, P_classes, methods) -> f`  | square, quantile over the law axis, the statistic | selection over a long axis |
+| `extractLaws(train, rlk, windows) -> laws`     | many tiny `l x l` symmetric eigenproblems         | training bottleneck   |
+| `project(data, instance, laws) -> M`           | one GEMM per channel                              | transform bottleneck  |
+| `extractFeatures(M, classes, methods) -> f`    | square, quantile over the law axis, the statistic | selection over a long axis |
 
 The backend is selected at **runtime** (`--device cpu|gpu`) through an abstract `Backend`
 interface with those three methods. The virtual boundary is crossed once per
@@ -109,6 +109,21 @@ cross-backend diff is the cheapest way to keep the GPU port honest.
 Each backend owns its own allocations, and the interface is expressed in terms of buffers that the
 backend handed out, with explicit upload and download. No host-device copy may happen between
 `extractLaws` and `project`.
+
+Concretely, `extractLaws` and `project` return opaque handles, `LawStore` and `Projection`, which
+tell only their shape. `upload(Laws)`, `download(LawStore)` and `download(Projection)` are the only
+transfers; `Laws` is the host value, the content of one `/laws/NNN` group. Four consequences:
+
+- **`M` is a handle, not a matrix.** A `Projection` may be lazy, referring to the data and the laws
+  it was made from, which must outlive it. `extractFeatures` then runs the
+  [row-blocked loop](#the-projection-is-a-thin-k-gemm-and-m-may-not-fit), and `M` is materialised
+  only by `download(Projection)`, for `--save-multiplied` and the tests.
+- **The laws carry their triplet and classes**, so neither can be passed inconsistently.
+- **`extractFeatures` takes the class labels**, which fix the number and the order of the columns.
+  They cannot be derived from the laws: a class whose windows all failed would silently shift the
+  rest. Such a class is an error, there being no value to compute for it.
+- **Every method is `const` and may be called from several threads**, because the transform
+  parallelises over instances, outside the backend.
 
 ### `LawExtractor` and `Transformer`
 
@@ -194,7 +209,8 @@ responsibility has been placed in the wrong layer.
 The load balancing concern raised under [MPI](#mpi) is avoidable, and no per-class communicator is
 needed:
 
-- **Training** is embarrassingly parallel over *windows*, and the total number of windows is known
+- **Training** is embarrassingly parallel over *windows* -- `(instance, window)` pairs, each giving
+  one law per channel and so one column of `P` -- and the total number of windows is known
   exactly in advance from `train_length` and the `(r, k)` pair. The global window index space can
   therefore be split statically and perfectly evenly. Because the split is not by class, an
   imbalanced class distribution is irrelevant. Each rank ends up owning a slice of the laws, and
@@ -1747,8 +1763,10 @@ algorithm never mentions OpenMP outside a pragma.
 
 #### Where the parallelism goes
 
-**Training** parallelises over a flattened `(instance, channel, window)` index space. It has to be
-flattened rather than `collapse(3)`, because instances have different `train_length` values and
+**Training** parallelises over a flattened `(instance, window)` index space. The channels are an
+inner loop and not part of the index: a law index is shared by all channels, in `P` of shape
+`(m, l, n_laws)` as in `P_classes`, so a slice that ended between two channels of a window would own
+half a column. It has to be flattened rather than `collapse(2)`, because instances have different `train_length` values and
 the loop nest is therefore not rectangular. That flat index space is the same one
 [MPI splits](#parallel-decomposition), so a single decomposition serves both axes -- which is what
 makes MPI+OpenMP a combination rather than a third implementation.
@@ -2230,6 +2248,9 @@ has to account for them:
    to none at all: `(r, l, k) = (5, 2, 3)` on five points gives zero rows, and so a NaN mean. The
    features differ wherever the counts do, so `_multiply` has to be corrected before the round-trip
    test covers a triplet with `step > 1` or `k > 1`.
+4. **A window that fails in some channels only**: Python keeps its column of `P`, with zeros for the
+   failed channels, which then pull the low quantiles of the features towards zero. C++ drops the
+   column in every channel.
 
 The fixtures should include a case that *approaches* the degenerate condition -- a constant time
 series, which drives the variance to zero -- so that the divergence is exercised deliberately
@@ -2631,7 +2652,7 @@ working reference -- which is exactly the differential test the plan already cal
 | # | File | Proven by |
 | - | ---- | --------- |
 | 15 | `src/algo/Embed.hpp` -- `windowCount`, `rowCount`, `embedWindow`, `embedRows` | `test_embed.cpp` against hand-computed windows |
-| 16 | `src/backend/Backend.hpp` -- the abstract seam | it compiles |
+| 16 | `src/core/Laws.hpp` -- the laws of one triplet as a host value; `src/backend/Backend.hpp` -- the abstract seam | `test_laws.cpp`: every rejection, an empty slice; `test_backend.cpp`: a fake backend written against the header alone, and training to features without a transfer |
 | 17 | `CpuBackend::extractLaws` | `test_extract_laws.cpp`: law counts, the prefix-sum compaction, `P.shape == (3, 276, 1)` from the docstring |
 | 18 | `src/algo/FeatureExtractor` -- quantile plus `mean`, `var`, `excess_kurtosis`, `nth_moment`, `mean_all` | `test_extract_methods.cpp`, transcribed from the Python docstrings |
 | 19 | `CpuBackend::project` -- the row-blocked GEMM | `test_project.cpp` |
@@ -2650,6 +2671,10 @@ block of rows**, not the whole matrix, because
 [the divergences](#deliberate-divergences-from-python). Nothing in the file throws or allocates: a
 series too short for one window or row has a count of zero, and it is the caller that decides
 whether that is an error.
+
+`Backend` settled the points listed under [the backend seam](#the-backend-seam), and one more: **a
+window that fails in any channel gives no law in any**. The law index is shared by the channels, so
+there is no way to store the others. Python keeps the column and leaves the failed channel zero.
 
 ### Milestone 4 -- I/O
 

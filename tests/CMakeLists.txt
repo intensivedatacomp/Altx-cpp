@@ -27,6 +27,8 @@ add_executable(
     unit/test_jacobi.cpp
     unit/test_eigen_differential.cpp
     unit/test_embed.cpp
+    unit/test_laws.cpp
+    unit/test_backend.cpp
 )
 
 target_link_libraries(
