@@ -30,8 +30,8 @@ public:
     {
         return my_classes;
     }
-    std::size_t channels() const noexcept { return 0; }
-    std::size_t count() const noexcept { return 0; }
+    std::size_t channels() const noexcept { return my_vectors.shape()[0]; }
+    std::size_t count() const noexcept { return my_vectors.shape()[2]; }
 
 private:
     RLK my_rlk;
