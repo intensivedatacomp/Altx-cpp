@@ -214,3 +214,10 @@ embedWindow
 eigensolvers
 nol
 NNN
+LawStore
+extractLaws
+backend's
+extractFeatures
+FakeBackend
+CpuBackend
+allReduceSum
