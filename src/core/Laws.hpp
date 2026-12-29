@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <format>
@@ -22,7 +23,7 @@ public:
           my_classes(std::move(classes)),
           my_vectors(std::move(vectors))
     {
-        if (!my_vectors.empty() && my_vectors.rank() != 3)
+        if (my_vectors.rank() != 3)
         {
             throw Error(
                 std::format("Non-empty tensors must have rank 3, got {}.",
@@ -36,6 +37,26 @@ public:
         {
             throw Error(std::format("vectors.shape[1] ({}) must be l ({}).",
                                     my_vectors.shape()[1], my_rlk.l()));
+        }
+        if (my_vectors.shape()[2] != my_classes.size())
+        {
+            throw Error(
+                std::format("There must be exactly 1 class for each law, got "
+                            "{} laws and {} classes",
+                            my_vectors.shape()[2], my_classes.size()));
+        }
+        for (std::size_t i = 0; i < my_vectors.shape()[0]; ++i)
+        {
+            for (std::size_t j = 0; j < my_vectors.shape()[1]; ++j)
+            {
+                for (std::size_t k = 0; k < my_vectors.shape()[2]; ++k)
+                {
+                    if (!std::isfinite(my_vectors(i, j, k)))
+                    {
+                        throw NonFiniteError(i, j, k);
+                    }
+                }
+            }
         }
     }
     Laws(const Laws &) = delete;
