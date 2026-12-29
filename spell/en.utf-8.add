@@ -197,3 +197,11 @@ tol
 LCOV
 relativeGap
 resetCounts
+jacobiEigen
+eigensolver
+jacobiRotation
+eigenpair
+apq
+aqq
+jacobi
+Frobenius
