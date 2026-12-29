@@ -21,6 +21,7 @@
 #pragma once
 
 #include <cassert>
+#include <csetjmp>
 #include <cstddef>
 #include <span>
 
@@ -85,14 +86,16 @@ inline std::size_t rowCount(std::size_t length, const RLK &rlk) noexcept
 /// @param window The index of the window; it starts at sample `window * k`.
 /// @param matrix Receives the `l x l` matrix, contiguous.
 /// @pre `window < windowCount(series.size(), rlk)` and
-///   `matrix.size() == l * l`. Not checked.
+///   `matrix.size() == l * l`. Only the first is checked, by `assert` in debug
+///   builds.
 inline void embedWindow(std::span<const Real> series, const RLK &rlk,
                         std::size_t window, std::span<Real> matrix) noexcept
 {
-    assert(window < windowCount(series.size(), rlk));
     const std::size_t l = static_cast<std::size_t>(rlk.l());
     const std::size_t k = static_cast<std::size_t>(rlk.k());
     const std::size_t step = static_cast<std::size_t>(rlk.step());
+    assert(window < windowCount(series.size(), rlk));
+    assert(matrix.size() == l * l);
     for (std::size_t i = 0; i < l; ++i)
     {
         for (std::size_t j = 0; j < l; ++j)
@@ -115,18 +118,20 @@ inline void embedWindow(std::span<const Real> series, const RLK &rlk,
 /// @param count The number of rows; zero writes nothing.
 /// @param rows Receives the `count x l` block; row `first` comes first.
 /// @pre `first + count <= rowCount(series.size(), rlk)` and
-///   `rows.size() == count * l`. Not checked.
+///   `rows.size() == count * l`. Only the first is checked, by `assert` in
+///   debug builds.
 inline void embedRows(std::span<const Real> series, const RLK &rlk,
                       std::size_t first, std::size_t count,
                       std::span<Real> rows) noexcept
 {
-    assert(first + count <= rowCount(series.size(), rlk));
     const std::size_t l = static_cast<std::size_t>(rlk.l());
     const std::size_t k = static_cast<std::size_t>(rlk.k());
     const std::size_t step = static_cast<std::size_t>(rlk.step());
+    assert(first + count <= rowCount(series.size(), rlk));
+    assert(rows.size() == l * count);
     for (std::size_t i = 0; i < count; ++i)
     {
-        std::size_t row_idx = first + i;
+        const std::size_t row_idx = first + i;
         for (std::size_t j = 0; j < l; ++j)
         {
             rows[i * l + j] = series[row_idx * k + j * step];
