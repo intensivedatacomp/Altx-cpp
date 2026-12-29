@@ -324,6 +324,32 @@ TYPED_TEST(EigenDifferentialTest, SmallIntegerEmbeddingsAgree)
     }
 }
 
+/// @brief Two windows that converge, but take 20 sweeps or more in `double`
+///   where almost every other matrix takes fewer than 10. The sweep limit is
+///   a guard against looping forever, and must not reject a matrix that is only
+///   slow.
+TYPED_TEST(EigenDifferentialTest, SlowlyConvergingEmbeddingsAgree)
+{
+    using T = TypeParam;
+    const std::vector<std::vector<int>> windows{
+        {0, -1, 1, 0, -1, -1, 0, -1, 1, 0, -1},
+        {-1, 1, -1, 1, -1, 1, -1, -1, -1, -1, -1, -1, -1}};
+    for (const std::vector<int> &window : windows)
+    {
+        const std::size_t n = (window.size() + 1) / 2;
+        SCOPED_TRACE(::testing::Message() << "n = " << n);
+        std::vector<T> matrix(n * n);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            for (std::size_t j = 0; j < n; ++j)
+            {
+                matrix[i * n + j] = as<T>(window[i + j]);
+            }
+        }
+        expectAgreement(matrix, n);
+    }
+}
+
 /// @brief The laws agree with the reference solver's, in altx::Real, for both
 ///   kinds of matrix. Nearly all are compared: a random matrix is seldom
 ///   near-degenerate, so skipping many would mean the check is not one.
