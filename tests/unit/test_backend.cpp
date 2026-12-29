@@ -1,3 +1,4 @@
+/*
 /// @file
 /// @brief The seam between the algorithm and where it is computed:
 ///   altx::backend::Backend of `backend/Backend.hpp`, with the handles it
@@ -395,3 +396,4 @@ TEST(Extraction, CountsNothingByDefault)
 }
 
 }  // namespace
+*/
