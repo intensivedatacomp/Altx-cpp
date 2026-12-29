@@ -2212,7 +2212,7 @@ is that no operation can create a NaN in the first place.
 
 ### Deliberate divergences from Python
 
-Two of these are behaviour changes, not just refactorings, and the cross-language round-trip test
+These are behaviour changes, not just refactorings, and the cross-language round-trip test
 has to account for them:
 
 1. **Input containing NaN**: Python returns NaN features, C++ refuses to run. There is no
@@ -2223,6 +2223,13 @@ has to account for them:
    degenerate entries. This is arguably a bug in the Python implementation; if a fixture ever
    triggers it the two will disagree, and the right fix is to correct the Python side rather than
    to reproduce the behaviour.
+3. **The number of rows in the transform**: Python's `_multiply`, which `transform` uses, takes
+   `(length - step*l + 1) // k` rows; its `multiply_only` takes
+   `(length - step*(l-1) - 1) // k + 1`, which is every row that fits. C++ uses the second for
+   everything. They agree for `step = k = 1` and otherwise the first may drop rows at the end, down
+   to none at all: `(r, l, k) = (5, 2, 3)` on five points gives zero rows, and so a NaN mean. The
+   features differ wherever the counts do, so `_multiply` has to be corrected before the round-trip
+   test covers a triplet with `step > 1` or `k > 1`.
 
 The fixtures should include a case that *approaches* the degenerate condition -- a constant time
 series, which drives the variance to zero -- so that the divergence is exercised deliberately
@@ -2623,7 +2630,7 @@ working reference -- which is exactly the differential test the plan already cal
 
 | # | File | Proven by |
 | - | ---- | --------- |
-| 15 | `src/algo/Embed.hpp` -- windowing and the strided embedding | `test_embed.cpp` against hand-computed windows |
+| 15 | `src/algo/Embed.hpp` -- `windowCount`, `rowCount`, `embedWindow`, `embedRows` | `test_embed.cpp` against hand-computed windows |
 | 16 | `src/backend/Backend.hpp` -- the abstract seam | it compiles |
 | 17 | `CpuBackend::extractLaws` | `test_extract_laws.cpp`: law counts, the prefix-sum compaction, `P.shape == (3, 276, 1)` from the docstring |
 | 18 | `src/algo/FeatureExtractor` -- quantile plus `mean`, `var`, `excess_kurtosis`, `nth_moment`, `mean_all` | `test_extract_methods.cpp`, transcribed from the Python docstrings |
@@ -2631,6 +2638,18 @@ working reference -- which is exactly the differential test the plan already cal
 
 At the end of this milestone the whole numerical core is verified and **nothing has been read from
 disk**.
+
+`Embed` settled four points, pinned by `test_embed.cpp`. **The two phases embed different shapes**:
+training a symmetric `l x l` matrix per window of `r` points, transforming one row of `l` samples
+per position, spanning `(l-1)*step + 1` points. Hence two counts, `windowCount` and `rowCount`, and
+two functions. **It works on one channel**, a `std::span<const Real>` cut to the valid length of the
+instance, so padding is out of reach and no function takes a separate length. **`embedRows` fills a
+block of rows**, not the whole matrix, because
+[the projection](#the-projection-is-a-thin-k-gemm-and-m-may-not-fit) is blocked over the row axis.
+**`rowCount` counts every row that fits**, unlike Python's `transform`; see
+[the divergences](#deliberate-divergences-from-python). Nothing in the file throws or allocates: a
+series too short for one window or row has a count of zero, and it is the caller that decides
+whether that is an error.
 
 ### Milestone 4 -- I/O
 
