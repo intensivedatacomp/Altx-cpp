@@ -1684,9 +1684,14 @@ these: the image matrix, the ways of running the containers, and the editor tool
 must therefore list `docs/` in `INPUT` alongside `src/`, and set
 `USE_MDFILE_AS_MAINPAGE = docs/mainpage.md`.
 
-`README.md` deliberately carries only the one command that starts an interactive session, and
-links onwards. It is the file people skim; everything that would compete with that command for
-attention belongs on the page above.
+`docs/DoxygenLayout.xml` groups the sidebar the way the header menu is grouped. By default Doxygen
+lists the sections of the main page and the pages of `docs/` side by side at the top level, where a
+section cannot be told from a page. The file wraps each in a `usergroup` tab and holds only the
+`navindex` part of a layout; Doxygen keeps its defaults for the rest.
+
+`README.md` describes the method, how to start a session, build, debug and contribute, and how to
+cite the articles. The main page of the site repeats the method and adds the state of the port. Other
+container configurations and the details of the editor tooling belong on the page above.
 
 Vulnerability scanning follows `docker-builder`: Trivy with `scanners: vuln`, SARIF uploaded to
 the GitHub Security tab under a per-image category, `ignore-unfixed: true` and a `.trivyignore`.

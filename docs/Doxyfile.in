@@ -824,8 +824,10 @@ FILE_VERSION_FILTER    =
 # Note that if you run doxygen from a directory containing a file called
 # DoxygenLayout.xml, doxygen will parse it automatically even if the LAYOUT_FILE
 # tag is left empty.
+#
+# Groups the sections of the main page, and the pages of docs/, in the sidebar.
 
-LAYOUT_FILE            =
+LAYOUT_FILE            = "@ALTX_SOURCE_DIR@/docs/DoxygenLayout.xml"
 
 # The CITE_BIB_FILES tag can be used to specify one or more bib files containing
 # the reference definitions. This must be a list of .bib files. The .bib
