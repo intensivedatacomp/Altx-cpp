@@ -5,6 +5,42 @@
 [![Coverage](https://raw.githubusercontent.com/intensivedatacomp/Altx-cpp/badges/coverage.svg)](https://github.com/intensivedatacomp/Altx-cpp/actions/workflows/build-test.yml)
 [![Docs](https://github.com/intensivedatacomp/Altx-cpp/actions/workflows/docs.yml/badge.svg)](https://intensivedatacomp.github.io/Altx-cpp/)
 
+A C++ implementation of **Adaptive Law-Based Transformation (ALT)**, a method that turns time series
+into features for classification. It is a port of the Python package
+[`altx`](https://github.com/halmosb/altx), which is the reference implementation. The method and
+the package are described in two [articles](#citation).
+
+> [!NOTE]
+> The port is under development and cannot process data yet: `altx` is still a placeholder
+> program. To use the method today, use the
+> [Python package](https://github.com/halmosb/altx).
+
+## The method
+
+ALT learns short linear relations, called *laws*, from labelled time series, then describes a new
+series by how well it obeys the laws of each class. An instance may have several channels, and
+instances may differ in length.
+
+**Training** extracts the laws:
+
+1. Slide a window of length `r` over every channel of every training instance, in steps of `k`.
+2. Take `2l - 1` evenly spaced samples $x_0, x_1, \dots$ from each window and arrange them into the
+   symmetric $l \times l$ matrix $S_{ij} = x_{i+j}$.
+3. Keep the eigenvector of $S$ whose eigenvalue is smallest in absolute value. This is the law: the
+   unit vector $v$ for which $Sv$ is closest to zero. It is labelled with the class of its instance.
+
+**Transformation** turns an instance into features:
+
+1. Cut each channel into short rows of `l` samples, with the same spacing and the same step `k`.
+2. Multiply every row by every law of that channel and square the results. A value near zero means
+   that the row obeys the law.
+3. For each class, reduce the values to a few numbers: take a quantile over the laws of the class,
+   then a statistic, such as the mean or the variance, over the rows.
+
+The result is one feature for each combination of `(r, l, k)` triplet, class, extraction method and
+channel. Using several triplets captures patterns on different time scales. The features can then
+be passed to any classifier.
+
 ## Development
 
 Start an interactive development session with the repository mounted:
@@ -82,17 +118,7 @@ scripts/ci/docs.sh              # inside dev-cpu, which has doxygen and graphviz
 An undocumented function or a `@param` naming an argument that does not exist fails this, which is
 why it is also the `pre-push` hook and why the same script is what CI runs.
 
-### Checking and debugging from the host
-
-To build and test without entering the container, run as your own user so that `build/` stays
-yours. Configure inside the container too: `.clangd` reads `build/cpu-omp-debug`, and a
-host-configured build directory has host paths that break both clangd and a later configure.
-
-```bash
-docker run --rm --entrypoint bash --user $(id -u):$(id -g) -v $PWD:/workspace -w /workspace \
-    ghcr.io/intensivedatacomp/altx-cpp/dev-cpu:edge -c \
-    'cmake --build --preset cpu-omp-debug && ctest --preset cpu-omp-debug'
-```
+### Debugging
 
 `gdb` is in `dev-cpu`, with the libstdc++ pretty-printers. It needs `ptrace`, and AddressSanitizer
 needs gdb to be able to disable address randomisation, so start an interactive container with the
@@ -137,6 +163,16 @@ up                             # the caller's frame; `bt` for the whole stack
 break __sanitizer::Die         # set before `run`: stop where a sanitizer aborts
 ```
 
+## Documentation
+
+| Where | What it covers |
+| --- | --- |
+| [Documentation site](https://intensivedatacomp.github.io/Altx-cpp/) | The API reference and the pages in `docs/`, built from `main` |
+| [docs/DevelopmentEnvironment.md](docs/DevelopmentEnvironment.md) | The Docker images, how to run them, and the Vim and VS Code setup |
+| [docs/CodeQuality.md](docs/CodeQuality.md) | Every automated check, and how to silence one |
+| [scripts/README.md](scripts/README.md) | The helper scripts |
+| [DevelopmentPlan.md](DevelopmentPlan.md) | The design decisions and the build order, with the reasons |
+
 ## Contributing
 
 Install the git hooks once per clone. Formatting, linting, typing and spelling are then checked on
@@ -159,8 +195,14 @@ Every check, and how to silence one, is documented in [docs/CodeQuality.md](docs
 
 1. Make sure the test suite and pre-commit hooks pass on your branch before
    opening a pull request.
-2. Follow the [NumPy docstring convention](https://numpydoc.readthedocs.io/en/latest/format.html).
-3. Keep each pull request focused on a single change.
+2. Document C++ code with [Doxygen comments](https://www.doxygen.nl/manual/docblocks.html): a
+   `@file` block in every file, and a `@brief`, `@param` and `@return` where they apply. The
+   available commands are listed in the
+   [Doxygen manual](https://www.doxygen.nl/manual/commands.html).
+3. In Python scripts, follow the
+   [NumPy docstring convention](https://numpydoc.readthedocs.io/en/latest/format.html).
+4. Keep each pull request focused on a single change.
+5. Rebase your branch onto `main` before merging it.
 
 ```bash
 git switch -c feature/your-awesome-feature
@@ -170,7 +212,13 @@ git switch -c feature/your-awesome-feature
 git add .
 git commit -m "Useful commit message"
 git push --set-upstream origin feature/your-awesome-feature
-xdg-open https://github.com/dcintlab/artificial-dataset/pull/new/feature/your-awesome-feature
+xdg-open https://github.com/intensivedatacomp/Altx-cpp/pull/new/feature/your-awesome-feature
+
+# ... before merging, rebase onto the current main ...
+
+git fetch origin
+git rebase origin/main
+git push --force-with-lease
 
 # ... merge the branch to main, make sure that the pipeline passes, delete the branch ...
 
@@ -179,6 +227,62 @@ git pull
 git branch -d feature/your-awesome-feature
 git branch -d feature/your-awesome-feature --remote
 ```
+
+If the rebase stops at a conflict, edit the listed files, then continue. `--abort` returns the branch
+to its state before the rebase:
+
+```bash
+git add <resolved files>
+git rebase --continue           # or: git rebase --abort
+```
+
+A rebase rewrites the commits of the branch, so the push has to be forced. `--force-with-lease`
+refuses to overwrite commits on the remote branch that you have not fetched. Run the tests again
+after rebasing.
+
+## Citation
+
+If you use this software in your research, please cite:
+
+- Balázs Paszkál Halmos, Balázs Hajós, Vince Áron Molnár, Marcell Tamás Kurbucz, Antal Jakovác.
+  *altx: a python package for adaptive law-based transformation in time series classification*.
+  Mach. Learn.: Sci. Technol. **7**, 015034 (2026).
+  <https://doi.org/10.1088/2632-2153/ae3e4f>
+- Kurbucz, M.T., Hajós, B., Halmos, B.P., Molnár, V.Á., Jakovác, A.
+  *Adaptive law-based feature representation for time series classification*.
+  Sci. Rep. **15**, 41775 (2025).
+  <https://doi.org/10.1038/s41598-025-25667-0>
+
+<details>
+<summary>BibTeX</summary>
+
+```bibtex
+@article{halmos2026altx,
+  title   = {altx: a python package for adaptive law-based transformation in time series classification},
+  author  = {Halmos, Bal{\'a}zs Paszk{\'a}l and Haj{\'o}s, Bal{\'a}zs and Moln{\'a}r, Vince {\'A}ron and Kurbucz, Marcell Tam{\'a}s and Jakov{\'a}c, Antal},
+  journal = {Machine Learning: Science and Technology},
+  volume  = {7},
+  number  = {1},
+  pages   = {015034},
+  year    = {2026},
+  doi     = {10.1088/2632-2153/ae3e4f},
+  url     = {https://doi.org/10.1088/2632-2153/ae3e4f}
+}
+
+@article{kurbucz2025adaptive,
+  title   = {Adaptive law-based feature representation for time series classification},
+  author  = {Kurbucz, Marcell Tam{\'a}s and Haj{\'o}s, Bal{\'a}zs and Halmos, Bal{\'a}zs Paszk{\'a}l and Moln{\'a}r, Vince {\'A}ron and Jakov{\'a}c, Antal},
+  journal = {Scientific Reports},
+  volume  = {15},
+  number  = {1},
+  pages   = {41775},
+  year    = {2025},
+  doi     = {10.1038/s41598-025-25667-0},
+  url     = {https://doi.org/10.1038/s41598-025-25667-0}
+}
+```
+
+</details>
 
 ## License
 
