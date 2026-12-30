@@ -27,6 +27,8 @@
 
 namespace altx
 {
+/// @brief Where the arithmetic is done: the interface to a compute backend, and
+///   the backends themselves.
 namespace backend
 {
 

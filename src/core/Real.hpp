@@ -9,6 +9,8 @@
 
 #pragma once
 
+/// @brief Adaptive Law-Based Transformation for time series: everything this
+///   project defines. The core value types are directly in it.
 namespace altx
 {
 /// @brief The scalar type of the algorithm, `double` or `float`, chosen at

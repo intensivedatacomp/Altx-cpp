@@ -1240,6 +1240,11 @@ are reported and the run fails. **Every header therefore opens with a `@file` co
 is a rule about the code rather than a setting, which is why it is written here as well as in the
 Doxyfile.
 
+**Namespaces are the third trap.** An undocumented namespace gives no warning, but Doxygen leaves it
+and everything below it out of the namespace list, which was empty for as long as `altx` itself had
+no description. Each namespace therefore carries one `@brief`, in the header that introduces it:
+`altx` in `core/Real.hpp`, `altx::backend` in `backend/Backend.hpp`, and so on.
+
 A complementary check runs in CI, on the compiler rather than on Doxygen: **`-Wdocumentation` and
 `-Wdocumentation-pedantic`** (Clang) verify that a doc comment *agrees with the code* -- a
 `\param` naming an argument that does not exist, a documented return on a `void` function, a

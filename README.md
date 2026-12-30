@@ -89,7 +89,7 @@ ctest --preset cpu-omp-debug          # run the tests
 
 A preset is the unit of build, and each one corresponds to a Docker image:
 `cpu-serial-debug` and `cpu-omp-debug` (sanitizers on) for development, `cpu-serial-release` and
-`cpu-omp-release` for what `runtime-cpu` ships, `coverage` for gcov and `docs` for Doxygen.
+`cpu-omp-release` for what `runtime-cpu` ships, `coverage` for gcov and `doxygen` for the documentation.
 `cmake --list-presets` prints them with a description each. The MPI and HIP presets arrive with the
 code that needs them.
 
