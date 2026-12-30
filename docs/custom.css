@@ -4,3 +4,9 @@
 table.markdownTable tbody {
     overflow-y: hidden !important;
 }
+
+/* The "panel synchronisation" button: one click stops the sidebar from following
+   the page, permanently. docs/footer.html clears the setting it leaves behind. */
+#nav-sync {
+    display: none !important;
+}

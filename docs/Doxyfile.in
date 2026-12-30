@@ -1398,6 +1398,12 @@ HTML_HEADER            =
 # short: doxygen copies it into every generated page, and expands its own
 # `$`-markers inside comments too, so notes written there are both published and
 # rewritten.
+#
+# The footer also clears `navpath` from the browser's storage. Doxygen's "panel
+# synchronisation" button, at the bottom of the sidebar, stores the current page
+# there, and from then on the sidebar no longer follows the page: arriving from
+# the header menu shows only the top entry. docs/custom.css hides the button, and
+# clearing the setting repairs the browsers in which it was already clicked.
 HTML_FOOTER            = "@ALTX_SOURCE_DIR@/docs/footer.html"
 
 # The HTML_STYLESHEET tag can be used to specify a user-defined cascading style
