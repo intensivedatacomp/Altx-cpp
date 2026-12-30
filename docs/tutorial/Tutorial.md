@@ -7,9 +7,7 @@ These pages explain how the method works, with examples small enough to check by
 linear algebra and no programming, only square roots, the Pythagorean theorem, quadratic equations and the cosine of an angle.
 Every page ends with exercises and their solutions.
 
-[TOC]
-
-@section tutorial_pages The pages
+<h1>The pages</h1>
 
 Read them in this order:
 
@@ -21,7 +19,7 @@ Read them in this order:
    laws, and the law of the sine wave.
 5. @subpage tutorial_anomalies — using the same idea to find where a series goes wrong.
 
-@section tutorial_question The question the method answers
+<h1>The question the method answers</h1>
 
 A **time series** is a list of numbers measured one after another: the temperature in every hour,
 the position of a hand in every hundredth of a second, or the voltage of a heartbeat. Often we have
@@ -37,7 +35,7 @@ Every number is the sum of the two before it. The series @f$ 2, 3, 5, 8, 13 @f$ 
 but it follows the same rule, so we feel that the two belong together. The method finds such rules
 by itself, and calls them **laws**.
 
-@section tutorial_source Where this comes from
+<h1>Where this comes from</h1>
 
 The pages follow the teaching material of the
 [Wigner Summer Camp 2026](https://github.com/intensivedatacomp/WignerCamp2026), which also has

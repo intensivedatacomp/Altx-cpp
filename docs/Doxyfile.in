@@ -826,6 +826,9 @@ FILE_VERSION_FILTER    =
 # tag is left empty.
 #
 # Groups the sections of the main page, and the pages of docs/, in the sidebar.
+# A page with both sections and subpages has the same problem one level down, and
+# the layout file cannot group those. Such a page, docs/tutorial/Tutorial.md, uses
+# plain <h1> headings instead of sections: they stay out of the sidebar.
 
 LAYOUT_FILE            = "@ALTX_SOURCE_DIR@/docs/DoxygenLayout.xml"
 
