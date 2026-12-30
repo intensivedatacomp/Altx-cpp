@@ -10,10 +10,11 @@ It depends on who you ask:
 
 - For a **physicist**, a vector is an arrow with a length and a direction.
 - For a **computer scientist**, it is a list of numbers.
-- For a **mathematician**, it is anything that can be added and multiplied by numbers according to
-  certain rules.
+- For a **mathematician**, it is an element of a set that satisfies 8 axioms. Briefly, the axioms say
+  that vectors are *linear*: they can be added to each other and multiplied by numbers, and the usual
+  rules of calculation hold.
 
-All of them are talking about the same thing. The list @f$ (3, 2) @f$ is the arrow that goes 3 steps
+Arrows and lists of numbers satisfy the axioms, so all three can talk about the same thing. The list @f$ (3, 2) @f$ is the arrow that goes 3 steps
 to the right and 2 steps up. We write a vector as a column, with an arrow above its name:
 
 @f[
@@ -188,8 +189,17 @@ dot product of row @f$ i @f$ of @f$ A @f$ and column @f$ j @f$ of @f$ B @f$:
 = \begin{bmatrix} 4 & 4 \\ 10 & 8 \end{bmatrix}.
 @f]
 
-The first matrix must have as many columns as the second has rows. An @f$ n \times m @f$ matrix times
-an @f$ m \times k @f$ matrix is an @f$ n \times k @f$ matrix.
+The first matrix must have as many columns as the second has rows, because the rows of @f$ A @f$ and
+the columns of @f$ B @f$ have to be equally long. <b>An @f$ m \times n @f$ matrix times an
+@f$ n \times k @f$ matrix is an @f$ m \times k @f$ matrix.</b> To see it, draw @f$ A @f$ to the left of
+the result and @f$ B @f$ above it:
+
+@image html tutorial-matrix-product.svg "The result fills the corner: it has as many rows as A and as many columns as B. Its dark cell is the dot product of the dark row of A and the dark column of B."
+
+In the example, a @f$ 2 \times 2 @f$ matrix times a @f$ 2 \times 2 @f$ matrix is again
+@f$ 2 \times 2 @f$. A @f$ 2 \times 3 @f$ matrix times a @f$ 3 \times 4 @f$ matrix, as in the figure, is
+@f$ 2 \times 4 @f$. A @f$ 2 \times 3 @f$ matrix cannot be multiplied by another @f$ 2 \times 3 @f$
+matrix.
 
 If the rows of @f$ A @f$ are pieces of a time series, and the columns of @f$ B @f$ are rules, then
 @f$ A B @f$ tests **every piece against every rule** in one multiplication. That is how the method

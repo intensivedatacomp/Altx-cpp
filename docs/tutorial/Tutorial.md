@@ -17,7 +17,9 @@ Read them in this order:
    vector.
 2. @subpage tutorial_eigenvectors — the special directions of a matrix. The method is built on them.
 3. @subpage tutorial_method — the whole method, worked through on series of five numbers.
-4. @subpage tutorial_anomalies — using the same idea to find where a series goes wrong.
+4. @subpage tutorial_examples — which rules the method finds exactly, what a small error does to the
+   laws, and the law of the sine wave.
+5. @subpage tutorial_anomalies — using the same idea to find where a series goes wrong.
 
 @section tutorial_question The question the method answers
 

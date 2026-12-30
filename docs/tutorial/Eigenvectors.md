@@ -48,7 +48,9 @@ The eigenvalue tells what happens along that direction:
   on its line.
 - **Symmetric matrices always have them.** A symmetric @f$ n \times n @f$ matrix has @f$ n @f$ real
   eigenvalues, some of which may be equal, and @f$ n @f$ eigenvectors that are perpendicular to each
-  other. This is why the method uses symmetric matrices only.
+  other. This is why the method uses symmetric matrices only. The same is true for *Hermitian*
+  matrices, the counterpart of symmetric ones among matrices of complex numbers: their eigenvalues
+  are real too.
 - **In a diagonal matrix they can be read off.** If only the diagonal has nonzero numbers, these are
   the eigenvalues, and the unit vectors along the axes are eigenvectors.
 
@@ -116,8 +118,8 @@ Which unit vector does a symmetric matrix make the *shortest*? For an eigenvecto
 answer is easy: the length of @f$ A \vec{v} = \lambda \vec{v} @f$ is @f$ |\lambda| @f$. It can be
 shown that no other unit vector does better:
 
-**Among all vectors of length 1, @f$ A \vec{v} @f$ is shortest for the eigenvector whose eigenvalue is
-smallest in absolute value.**
+<b>Among all vectors of length 1, @f$ A \vec{v} @f$ is shortest for the eigenvector whose eigenvalue is
+smallest in absolute value.</b>
 
 The absolute value matters. With eigenvalues −5 and 2 the answer belongs to 2, because the other
 eigenvector becomes five times longer while turning around.
@@ -148,8 +150,11 @@ of @f$ \lambda_1^2 @f$ and @f$ \lambda_2^2 @f$, so it cannot be less than the sm
 
    @f[ \begin{bmatrix} 1 & 2 \\ 2 & 3 \end{bmatrix} @f]
 
-4. What are the eigenvalues and eigenvectors of the reflection
-   @f$ \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} @f$? Explain the answer without calculating.
+4. The matrix below is the reflection from the previous page. Physicists call it the **Pauli z
+   matrix**, and use it to describe the spin of an electron. What are its eigenvalues and
+   eigenvectors? Explain the answer without calculating.
+
+   @f[ \sigma_z = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} @f]
 
 @section tutorial_eigenvectors_solutions Solutions
 
@@ -165,10 +170,11 @@ of @f$ \lambda_1^2 @f$ and @f$ \lambda_2^2 @f$, so it cannot be less than the sm
    @f$ \lambda^2 - 4 \lambda - 1 = 0 @f$, so @f$ \lambda = 2 \pm \sqrt{5} @f$, which is about −0.236
    and 4.236. The smallest in absolute value is −0.236. Then
    @f$ y = (-0.236 - 1) / 2 = -0.618 @f$, the same as in the example, so the unit eigenvector is
-   again @f$ (0.8507, -0.5257) @f$. The next page explains why this is no accident.
+   again @f$ (0.8507, -0.5257) @f$. This is no accident, as we will see in @ref tutorial_examples.
 
 4. A mirror leaves the vectors on its own line alone, so @f$ (1, 0) @f$ is an eigenvector with
    eigenvalue 1. It turns around the vectors perpendicular to that line, so @f$ (0, 1) @f$ is one
-   with eigenvalue −1.
+   with eigenvalue −1. In physics these belong to the two
+   possible results of measuring the spin, "up" and "down".
 
 Next: @ref tutorial_method.

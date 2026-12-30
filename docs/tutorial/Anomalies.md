@@ -2,7 +2,7 @@
 
 @brief How the laws of normal data show where a series goes wrong.
 
-This page builds on @ref tutorial_method.
+This page builds on @ref tutorial_method and @ref tutorial_examples.
 
 [TOC]
 
@@ -16,8 +16,10 @@ Laws solve this. We learn them from normal data, then look for the places where 
 steps are the same as before, except for the last one: we do not average over the rows. Each row
 keeps its own number, called a **score**, so we can see *where* the laws fail.
 
-@note The `altx` program calculates features for classification. This page shows what the same laws
-can be used for; the program has no command for it.
+@note In the Python package, the function `multiply_only` does this: it returns the result of the
+multiplication before it is summarized into features, so the scores can be calculated from it. By
+default it also divides each row by its length first; `normalize_data=False` turns that off, and gives
+the numbers of this page.
 
 @section tutorial_anomalies_example An example
 
@@ -26,12 +28,13 @@ five windows, and all five give the law that we already know:
 
 @f[ \vec{v} = \begin{bmatrix} 0.8507 \\ -0.5257 \end{bmatrix}. @f]
 
-**The series to check** is @f$ x = [6, 1, 2, 8, 5, 8, 13] @f$. It is the same, except that two numbers
-have been changed: those at positions 0 and 3, if we count from 0. Cut it into pairs, multiply by the
+**The series to check** is @f$ x = [{\color{#d0402b} 6}, 1, 2, {\color{#d0402b} 8}, 5, 8, 13] @f$. It is the
+same, except that two numbers, shown in red, have been changed: those at positions 0 and 3, if we
+count from 0. Cut it into pairs, multiply by the
 law, and square the results:
 
 @f[
-\begin{bmatrix} 6 & 1 \\ 1 & 2 \\ 2 & 8 \\ 8 & 5 \\ 5 & 8 \\ 8 & 13 \end{bmatrix}
+\begin{bmatrix} {\color{#d0402b} 6} & 1 \\ 1 & 2 \\ 2 & {\color{#d0402b} 8} \\ {\color{#d0402b} 8} & 5 \\ 5 & 8 \\ 8 & 13 \end{bmatrix}
 \begin{bmatrix} 0.8507 \\ -0.5257 \end{bmatrix}
 = \begin{bmatrix} 4.578 \\ -0.201 \\ -2.505 \\ 4.177 \\ 0.047 \\ -0.029 \end{bmatrix}
 \qquad \text{squared:} \qquad
@@ -49,7 +52,7 @@ To decide which scores are too high, we choose a **threshold**. With 10, rows 0 
 these are the rows that start at the changed numbers.
 
 Row 2 has a higher score than the normal rows too, although the number at position 2 is correct. Its
-row is @f$ (2, 8) @f$, so it contains the wrong number at position 3. In general, with
+row is @f$ (2, {\color{#d0402b} 8}) @f$, so it contains the wrong number at position 3. In general, with
 @f$ s = k = 1 @f$:
 
 - A series of @f$ N @f$ numbers has @f$ N - l + 1 @f$ scores.
@@ -61,6 +64,9 @@ So a score tells the place of an anomaly to within @f$ l - 1 @f$ positions.
 The choice of the threshold is a compromise. If it is too low, normal rows are marked as well; if it
 is too high, real anomalies are missed. In practice it is chosen by looking at the scores of data that
 are known to be normal.
+
+In real data the scores are noisy, and the peaks are not as clear as here. What is the best way to find
+them is an **open research question**.
 
 @section tutorial_anomalies_exercises Exercises
 

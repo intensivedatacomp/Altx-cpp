@@ -22,7 +22,23 @@ of the two before it. In @f$ b @f$ the rule is harder to see: every number is th
 *twice* the one before that, such as @f$ 17 = 7 + 2 \cdot 5 @f$. The method knows none of this. It
 has to find the rules from the numbers.
 
-It has two phases. **Training** finds the laws of each class. **Transformation** measures how well a
+The goal of the transformation is to **assign numbers to each instance, one for each class**. The
+number tells how badly the instance fits the class, so the instance belongs to the class with the
+**smaller** number. If all goes well, the result looks like this:
+
+| Instance | Number for class a | Number for class b | Belongs to |
+| --- | --- | --- | --- |
+| 1st series of class a | **0.2** | 3 | a |
+| 2nd series of class a | **0.03** | 5 | a |
+| 3rd series of class a | **0.1** | 7 | a |
+| 1st series of class b | 4 | **0.1** | b |
+| 2nd series of class b | 6 | **0.15** | b |
+| 3rd series of class b | 2 | **0.3** | b |
+| The unknown @f$ x @f$ | ? | ? | ? |
+
+The numbers in this table are made up. We will calculate the two in its last row.
+
+The method has two phases. **Training** finds the laws of each class. **Transformation** measures how well a
 new series obeys them.
 
 @section tutorial_method_training Training: finding the laws
@@ -60,13 +76,17 @@ the three matrices these are
 | @f$ \begin{bmatrix} 1 & 2 \\ 2 & 3 \end{bmatrix} @f$ | **−0.236** and 4.236 | @f$ (0.8507, -0.5257) @f$ |
 | @f$ \begin{bmatrix} 2 & 3 \\ 3 & 5 \end{bmatrix} @f$ | **0.146** and 6.854 | @f$ (0.8507, -0.5257) @f$ |
 
-All three are the same, because all three windows follow the same rule. What does this law say? If
+What does this law say? If
 @f$ 0.8507 \, x_0 - 0.5257 \, x_1 \approx 0 @f$, then
 
 @f[ x_1 \approx \frac{0.8507}{0.5257} \, x_0 \approx 1.618 \, x_0. @f]
 
 Each number is about 1.618 times the one before it. This is the golden ratio, and the numbers of the
-Fibonacci sequence really do grow this way. Nobody told the method about it.
+Fibonacci sequence really do grow roughly this way. Nobody told the method about it.
+
+But this is **not the exact rule**. A law of two numbers connects only two neighbors, while our rule,
+"the sum of the two before it", connects three. So the law can hold only approximately, and none of
+the eigenvalues is exactly 0. Longer laws will fix this [below](@ref tutorial_method_longer).
 
 We do the same with @f$ b @f$, and collect the laws of each class into the columns of a matrix:
 
@@ -75,8 +95,8 @@ L_a = \begin{bmatrix} 0.8507 & 0.8507 & 0.8507 \\ -0.5257 & -0.5257 & -0.5257 \e
 L_b = \begin{bmatrix} 0.9571 & 0.8702 & 0.9085 \\ -0.2898 & -0.4927 & -0.4179 \end{bmatrix}.
 @f]
 
-The laws of @f$ b @f$ differ from each other, because a law of two numbers cannot express its rule
-exactly. Training is now finished. The laws are all we keep.
+The laws of @f$ b @f$ even differ from each other. That those of @f$ a @f$ agree is a peculiarity of the
+Fibonacci rule, explained in @ref tutorial_examples. Training is now finished. The laws are all we keep.
 
 @section tutorial_method_transformation Transformation: testing a new series
 
@@ -141,7 +161,7 @@ x_0 + x_1 - x_2 = 0 \;\Rightarrow\; x_2 = x_1 + x_0, \qquad
 2 x_0 + x_1 - x_2 = 0 \;\Rightarrow\; x_2 = x_1 + 2 x_0.
 @f]
 
-The method has found both rules from five numbers each. The lengths of the vectors are
+The method has found both rules **exactly**, from five numbers each. The lengths of the vectors are
 @f$ \sqrt{3} @f$ and @f$ \sqrt{6} @f$, so the laws themselves are
 @f$ \vec{v}_a / \sqrt{3} @f$ and @f$ \vec{v}_b / \sqrt{6} @f$.
 
@@ -196,7 +216,7 @@ Real data differ from our example in a few ways:
 @note In some descriptions, including the slides of the camp, every row of @f$ E @f$ is divided by its
 length before the multiplication, so that large and small numbers count equally. That changes the
 features: our example would give 0.00035 for class a and 0.029 for class b. The comparison is the
-same. The transformation of the Python package and of this program does not divide.
+same. The `transform` function of the Python package and this program do not divide.
 
 The [main page](@ref mainpage_method) has a short summary of the method, and altx::algo is the part of
 the program that cuts up the series.
@@ -233,4 +253,4 @@ the program that cuts up the series.
 5. No, because @f$ s = 5 / 4 @f$ is not a whole number. The shortest window has @f$ s = 1 @f$, so
    @f$ r = 2l - 1 = 5 @f$.
 
-Next: @ref tutorial_anomalies.
+Next: @ref tutorial_examples.
