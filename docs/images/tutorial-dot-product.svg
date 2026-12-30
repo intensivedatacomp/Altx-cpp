@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 215" width="700" height="215" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#222">
+<title>The sign of the dot product tells the angle between two vectors</title>
+<defs>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f5fa8"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a8f98"/></marker>
+</defs>
+<rect width="700" height="215" rx="6" fill="#fff"/>
+<line x1="70" y1="130" x2="165" y2="130" stroke="#1f5fa8" stroke-width="3" marker-end="url(#b)"/>
+<line x1="70" y1="130" x2="142.8" y2="68.9" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+<path d="M96 130A26 26 0 0 0 89.9 113.3" fill="none" stroke="#8a8f98" stroke-width="1.5"/>
+<text x="165" y="150" fill="#1f5fa8" text-anchor="middle">a</text>
+<text x="154.8" y="64.9" fill="#c0392b" text-anchor="middle">b</text>
+<text x="110" y="175" fill="#222" text-anchor="middle">acute angle</text>
+<text x="110" y="195" fill="#222" text-anchor="middle">dot product &gt; 0</text>
+<line x1="310" y1="130" x2="405" y2="130" stroke="#1f5fa8" stroke-width="3" marker-end="url(#b)"/>
+<line x1="310" y1="130" x2="310" y2="35" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+<path d="M336 130A26 26 0 0 0 310 104" fill="none" stroke="#8a8f98" stroke-width="1.5"/>
+<text x="405" y="150" fill="#1f5fa8" text-anchor="middle">a</text>
+<text x="322" y="31" fill="#c0392b" text-anchor="middle">b</text>
+<text x="350" y="175" fill="#222" text-anchor="middle">right angle</text>
+<text x="350" y="195" fill="#222" text-anchor="middle">dot product = 0</text>
+<line x1="560" y1="130" x2="655" y2="130" stroke="#1f5fa8" stroke-width="3" marker-end="url(#b)"/>
+<line x1="560" y1="130" x2="487.2" y2="68.9" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+<path d="M586 130A26 26 0 0 0 540.1 113.3" fill="none" stroke="#8a8f98" stroke-width="1.5"/>
+<text x="655" y="150" fill="#1f5fa8" text-anchor="middle">a</text>
+<text x="479.2" y="64.9" fill="#c0392b" text-anchor="middle">b</text>
+<text x="600" y="175" fill="#222" text-anchor="middle">obtuse angle</text>
+<text x="600" y="195" fill="#222" text-anchor="middle">dot product &lt; 0</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290" width="480" height="290" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#222">
+<title>The shapes in a matrix product: an m by n matrix times an n by k matrix is an m by k matrix</title>
+<defs>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f5fa8"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a8f98"/></marker>
+</defs>
+<rect width="480" height="290" rx="6" fill="#fff"/>
+<rect x="124" y="170" width="31" height="31" rx="3" fill="#dbe7f5"/>
+<rect x="158" y="170" width="31" height="31" rx="3" fill="#dbe7f5"/>
+<rect x="192" y="170" width="31" height="31" rx="3" fill="#dbe7f5"/>
+<rect x="124" y="204" width="31" height="31" rx="3" fill="#1f5fa8"/>
+<rect x="158" y="204" width="31" height="31" rx="3" fill="#1f5fa8"/>
+<rect x="192" y="204" width="31" height="31" rx="3" fill="#1f5fa8"/>
+<rect x="250" y="44" width="31" height="31" rx="3" fill="#f6dcd8"/>
+<rect x="284" y="44" width="31" height="31" rx="3" fill="#f6dcd8"/>
+<rect x="318" y="44" width="31" height="31" rx="3" fill="#c0392b"/>
+<rect x="352" y="44" width="31" height="31" rx="3" fill="#f6dcd8"/>
+<rect x="250" y="78" width="31" height="31" rx="3" fill="#f6dcd8"/>
+<rect x="284" y="78" width="31" height="31" rx="3" fill="#f6dcd8"/>
+<rect x="318" y="78" width="31" height="31" rx="3" fill="#c0392b"/>
+<rect x="352" y="78" width="31" height="31" rx="3" fill="#f6dcd8"/>
+<rect x="250" y="112" width="31" height="31" rx="3" fill="#f6dcd8"/>
+<rect x="284" y="112" width="31" height="31" rx="3" fill="#f6dcd8"/>
+<rect x="318" y="112" width="31" height="31" rx="3" fill="#c0392b"/>
+<rect x="352" y="112" width="31" height="31" rx="3" fill="#f6dcd8"/>
+<rect x="250" y="170" width="31" height="31" rx="3" fill="#e3efdc"/>
+<rect x="284" y="170" width="31" height="31" rx="3" fill="#e3efdc"/>
+<rect x="318" y="170" width="31" height="31" rx="3" fill="#e3efdc"/>
+<rect x="352" y="170" width="31" height="31" rx="3" fill="#e3efdc"/>
+<rect x="250" y="204" width="31" height="31" rx="3" fill="#e3efdc"/>
+<rect x="284" y="204" width="31" height="31" rx="3" fill="#e3efdc"/>
+<rect x="318" y="204" width="31" height="31" rx="3" fill="#4d7c2a"/>
+<rect x="352" y="204" width="31" height="31" rx="3" fill="#e3efdc"/>
+<text x="108" y="208" fill="#1f5fa8" text-anchor="middle" font-style="italic" font-weight="bold" font-size="17">m</text>
+<text x="175" y="256" fill="#222" text-anchor="middle" font-style="italic" font-weight="bold" font-size="17">n</text>
+<text x="236" y="99" fill="#222" text-anchor="middle" font-style="italic" font-weight="bold" font-size="17">n</text>
+<text x="318" y="35" fill="#c0392b" text-anchor="middle" font-style="italic" font-weight="bold" font-size="17">k</text>
+<text x="400" y="208" fill="#1f5fa8" text-anchor="middle" font-style="italic" font-weight="bold" font-size="17">m</text>
+<text x="318" y="256" fill="#c0392b" text-anchor="middle" font-style="italic" font-weight="bold" font-size="17">k</text>
+<text x="175" y="278" fill="#1f5fa8" text-anchor="middle">A: m × n</text>
+<text x="446" y="99" fill="#c0392b" text-anchor="middle">B: n × k</text>
+<text x="318" y="278" fill="#4d7c2a" text-anchor="middle">AB: m × k</text>
+<text x="175" y="78" fill="#222" text-anchor="middle">The two n must</text>
+<text x="175" y="96" fill="#222" text-anchor="middle">be equal.</text>
+</svg>

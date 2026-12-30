@@ -1,0 +1,12 @@
+/* The theme makes every table scrollable. Matrices in the cells are a pixel or
+   two taller than their row, which shows a useless vertical scrollbar. Wide
+   tables can still be scrolled sideways. */
+table.markdownTable tbody {
+    overflow-y: hidden !important;
+}
+
+/* The "panel synchronisation" button: one click stops the sidebar from following
+   the page, permanently. docs/footer.html clears the setting it leaves behind. */
+#nav-sync {
+    display: none !important;
+}

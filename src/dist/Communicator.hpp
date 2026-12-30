@@ -23,6 +23,7 @@
 
 namespace altx
 {
+/// @brief The distribution of the work over processes.
 namespace dist
 {
 

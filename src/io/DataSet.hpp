@@ -27,6 +27,7 @@
 namespace altx
 {
 
+/// @brief The data sets the algorithm reads.
 namespace io
 {
 

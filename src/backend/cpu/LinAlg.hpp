@@ -49,6 +49,8 @@ namespace backend
 {
 namespace cpu
 {
+/// @brief The linear algebra of the CPU backend: the BLAS and LAPACK wrapper
+///   and the hand-written Jacobi eigensolver.
 namespace linalg
 {
 

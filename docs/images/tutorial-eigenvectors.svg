@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 410" width="640" height="410" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#222">
+<title>A symmetric matrix turns the unit circle into an ellipse; the eigenvectors keep their line</title>
+<defs>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f5fa8"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a8f98"/></marker>
+</defs>
+<rect width="640" height="410" rx="6" fill="#fff"/>
+<line x1="20" y1="195" x2="240" y2="195" stroke="#d5d8dc" stroke-width="1"/>
+<line x1="130" y1="20" x2="130" y2="370" stroke="#d5d8dc" stroke-width="1"/>
+<circle cx="130" cy="195" r="58" fill="none" stroke="#8a8f98" stroke-dasharray="4 4"/>
+<line x1="130" y1="195" x2="188" y2="195" stroke="#b0b5bc" stroke-width="1.5" marker-end="url(#g)"/>
+<line x1="130" y1="195" x2="171" y2="154" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+<line x1="130" y1="195" x2="130" y2="137" stroke="#b0b5bc" stroke-width="1.5" marker-end="url(#g)"/>
+<line x1="130" y1="195" x2="89" y2="154" stroke="#1f5fa8" stroke-width="3" marker-end="url(#b)"/>
+<line x1="130" y1="195" x2="72" y2="195" stroke="#b0b5bc" stroke-width="1.5" marker-end="url(#g)"/>
+<line x1="130" y1="195" x2="89" y2="236" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+<line x1="130" y1="195" x2="130" y2="253" stroke="#b0b5bc" stroke-width="1.5" marker-end="url(#g)"/>
+<line x1="130" y1="195" x2="171" y2="236" stroke="#1f5fa8" stroke-width="3" marker-end="url(#b)"/>
+<line x1="260" y1="195" x2="625" y2="195" stroke="#d5d8dc" stroke-width="1"/>
+<line x1="440" y1="20" x2="440" y2="370" stroke="#d5d8dc" stroke-width="1"/>
+<ellipse cx="440" cy="195" rx="174" ry="58" transform="rotate(-45 440 195)" fill="none" stroke="#8a8f98" stroke-dasharray="4 4"/>
+<line x1="440" y1="195" x2="556" y2="137" stroke="#b0b5bc" stroke-width="1.5" marker-end="url(#g)"/>
+<line x1="440" y1="195" x2="563" y2="72" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+<line x1="440" y1="195" x2="498" y2="79" stroke="#b0b5bc" stroke-width="1.5" marker-end="url(#g)"/>
+<line x1="440" y1="195" x2="399" y2="154" stroke="#1f5fa8" stroke-width="3" marker-end="url(#b)"/>
+<line x1="440" y1="195" x2="324" y2="253" stroke="#b0b5bc" stroke-width="1.5" marker-end="url(#g)"/>
+<line x1="440" y1="195" x2="317" y2="318" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+<line x1="440" y1="195" x2="382" y2="311" stroke="#b0b5bc" stroke-width="1.5" marker-end="url(#g)"/>
+<line x1="440" y1="195" x2="481" y2="236" stroke="#1f5fa8" stroke-width="3" marker-end="url(#b)"/>
+<text x="130" y="395" fill="#222" text-anchor="middle">before</text>
+<text x="440" y="395" fill="#222" text-anchor="middle">after</text>
+</svg>

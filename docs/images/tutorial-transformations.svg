@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 205" width="800" height="205" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#222">
+<title>What four matrices do to the letter F and to the two unit vectors</title>
+<defs>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f5fa8"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a8f98"/></marker>
+</defs>
+<rect width="800" height="205" rx="6" fill="#fff"/>
+<line x1="20" y1="115" x2="155" y2="115" stroke="#d5d8dc" stroke-width="1"/>
+<line x1="80" y1="165" x2="80" y2="35" stroke="#d5d8dc" stroke-width="1"/>
+<polygon points="80,115 80,81 103.8,81 103.8,87.8 86.8,87.8 86.8,94.6 97,94.6 97,101.4 86.8,101.4 86.8,115" fill="#f3d9a4" stroke="#b9770e" stroke-width="1"/>
+<line x1="80" y1="115" x2="114" y2="115" stroke="#1f5fa8" stroke-width="3" marker-end="url(#b)"/>
+<line x1="80" y1="115" x2="80" y2="81" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+<text x="80" y="190" fill="#222" text-anchor="middle">original</text>
+<line x1="180" y1="115" x2="315" y2="115" stroke="#d5d8dc" stroke-width="1"/>
+<line x1="240" y1="165" x2="240" y2="35" stroke="#d5d8dc" stroke-width="1"/>
+<polygon points="240,115 240,47 287.6,47 287.6,60.6 253.6,60.6 253.6,74.2 274,74.2 274,87.8 253.6,87.8 253.6,115" fill="#f3d9a4" stroke="#b9770e" stroke-width="1"/>
+<line x1="240" y1="115" x2="308" y2="115" stroke="#1f5fa8" stroke-width="3" marker-end="url(#b)"/>
+<line x1="240" y1="115" x2="240" y2="47" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+<text x="240" y="190" fill="#222" text-anchor="middle">stretching</text>
+<line x1="340" y1="115" x2="475" y2="115" stroke="#d5d8dc" stroke-width="1"/>
+<line x1="400" y1="165" x2="400" y2="35" stroke="#d5d8dc" stroke-width="1"/>
+<polygon points="400,115 366,115 366,91.2 372.8,91.2 372.8,108.2 379.6,108.2 379.6,98 386.4,98 386.4,108.2 400,108.2" fill="#f3d9a4" stroke="#b9770e" stroke-width="1"/>
+<line x1="400" y1="115" x2="400" y2="81" stroke="#1f5fa8" stroke-width="3" marker-end="url(#b)"/>
+<line x1="400" y1="115" x2="366" y2="115" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+<text x="400" y="190" fill="#222" text-anchor="middle">rotation</text>
+<line x1="500" y1="115" x2="635" y2="115" stroke="#d5d8dc" stroke-width="1"/>
+<line x1="560" y1="165" x2="560" y2="35" stroke="#d5d8dc" stroke-width="1"/>
+<polygon points="560,115 560,149 583.8,149 583.8,142.2 566.8,142.2 566.8,135.4 577,135.4 577,128.6 566.8,128.6 566.8,115" fill="#f3d9a4" stroke="#b9770e" stroke-width="1"/>
+<line x1="560" y1="115" x2="594" y2="115" stroke="#1f5fa8" stroke-width="3" marker-end="url(#b)"/>
+<line x1="560" y1="115" x2="560" y2="149" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+<text x="560" y="190" fill="#222" text-anchor="middle">reflection</text>
+<line x1="660" y1="115" x2="795" y2="115" stroke="#d5d8dc" stroke-width="1"/>
+<line x1="720" y1="165" x2="720" y2="35" stroke="#d5d8dc" stroke-width="1"/>
+<polygon points="720,115 720,115 743.8,115 743.8,115 726.8,115 726.8,115 737,115 737,115 726.8,115 726.8,115" fill="#f3d9a4" stroke="#b9770e" stroke-width="3"/>
+<line x1="720" y1="115" x2="754" y2="115" stroke="#1f5fa8" stroke-width="3" marker-end="url(#b)"/>
+<text x="720" y="190" fill="#222" text-anchor="middle">projection</text>
+</svg>

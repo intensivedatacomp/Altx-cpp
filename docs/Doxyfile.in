@@ -824,8 +824,13 @@ FILE_VERSION_FILTER    =
 # Note that if you run doxygen from a directory containing a file called
 # DoxygenLayout.xml, doxygen will parse it automatically even if the LAYOUT_FILE
 # tag is left empty.
+#
+# Groups the sections of the main page, and the pages of docs/, in the sidebar.
+# A page with both sections and subpages has the same problem one level down, and
+# the layout file cannot group those. Such a page, docs/tutorial/Tutorial.md, uses
+# plain <h1> headings instead of sections: they stay out of the sidebar.
 
-LAYOUT_FILE            =
+LAYOUT_FILE            = "@ALTX_SOURCE_DIR@/docs/DoxygenLayout.xml"
 
 # The CITE_BIB_FILES tag can be used to specify one or more bib files containing
 # the reference definitions. This must be a list of .bib files. The .bib
@@ -1396,6 +1401,17 @@ HTML_HEADER            =
 # short: doxygen copies it into every generated page, and expands its own
 # `$`-markers inside comments too, so notes written there are both published and
 # rewritten.
+#
+# The footer also clears `navpath` from the browser's storage. Doxygen's "panel
+# synchronisation" button, at the bottom of the sidebar, stores the current page
+# there, and from then on the sidebar no longer follows the page: arriving from
+# the header menu shows only the top entry. docs/custom.css hides the button, and
+# clearing the setting repairs the browsers in which it was already clicked.
+#
+# Its wrapper around `gotoNode`, from Doxygen's navtree.js, corrects the sidebar
+# highlight. With the groups of docs/DoxygenLayout.xml, index.html and pages.html
+# are each indexed twice, for the group and for the root, and the root wins. The
+# wrapper points them back at "Main Page" and "Related Pages".
 HTML_FOOTER            = "@ALTX_SOURCE_DIR@/docs/footer.html"
 
 # The HTML_STYLESHEET tag can be used to specify a user-defined cascading style
@@ -1430,7 +1446,8 @@ HTML_STYLESHEET        =
 # own stylesheet rather than replacing it (that is HTML_STYLESHEET, which is
 # deprecated and breaks on every doxygen upgrade), so an upgrade changes the
 # base and the theme keeps overriding the same variables on top of it.
-HTML_EXTRA_STYLESHEET  = "@ALTX_DOXYGEN_AWESOME_DIR@/doxygen-awesome.css"
+HTML_EXTRA_STYLESHEET  = "@ALTX_DOXYGEN_AWESOME_DIR@/doxygen-awesome.css" \
+                         "@ALTX_SOURCE_DIR@/docs/custom.css"
 
 # The HTML_EXTRA_FILES tag can be used to specify one or more extra images or
 # other source files which should be copied to the HTML output directory. Note

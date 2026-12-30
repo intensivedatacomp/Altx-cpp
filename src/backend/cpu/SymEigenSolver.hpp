@@ -30,6 +30,7 @@ namespace altx
 {
 namespace backend
 {
+/// @brief The CPU backend.
 namespace cpu
 {
 

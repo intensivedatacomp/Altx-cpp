@@ -27,6 +27,18 @@ $generatedby&#160;<a href="https://www.doxygen.org/index.html"><img class="foote
 <script type="text/javascript" src="$relpath^doxygen-awesome-interactive-toc.js"></script>
 <script type="text/javascript" src="$relpath^doxygen-awesome-paragraph-link.js"></script>
 <script type="text/javascript">
+  try { localStorage.removeItem("navpath") } catch (e) { /* no storage, nothing to clear */ }
+  if (typeof gotoNode === "function") {
+    const originalGotoNode = gotoNode
+    gotoNode = function (tree, subIndex, root, hash, relpath) {
+      const index = navTreeSubIndices[subIndex]
+      const group = NAVTREE[0][2].findIndex((entry) => entry[1] === root)
+      if (group >= 0 && index[root] && index[root].length === 0) {
+        index[root] = [group]
+      }
+      originalGotoNode(tree, subIndex, root, hash, relpath)
+    }
+  }
   DoxygenAwesomeFragmentCopyButton.init()
   DoxygenAwesomeInteractiveToc.init()
   DoxygenAwesomeParagraphLink.init()
