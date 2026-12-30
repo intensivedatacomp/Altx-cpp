@@ -168,6 +168,7 @@ break __sanitizer::Die         # set before `run`: stop where a sanitizer aborts
 | Where | What it covers |
 | --- | --- |
 | [Documentation site](https://intensivedatacomp.github.io/Altx-cpp/) | The API reference and the pages in `docs/`, built from `main` |
+| [Understanding the method](https://intensivedatacomp.github.io/Altx-cpp/tutorial.html) | The method and the linear algebra behind it, for high school students |
 | [docs/DevelopmentEnvironment.md](docs/DevelopmentEnvironment.md) | The Docker images, how to run them, and the Vim and VS Code setup |
 | [docs/CodeQuality.md](docs/CodeQuality.md) | Every automated check, and how to silence one |
 | [scripts/README.md](scripts/README.md) | The helper scripts |

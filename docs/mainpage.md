@@ -18,6 +18,8 @@ instances may differ in length. The method is run for one or more triplets
 @f$ l \ge 2 @f$, the samples used from a window are
 @f$ s = (r - 1) / (2l - 2) @f$ apart, which has to be a whole number.
 
+This is a summary. @ref tutorial explains the method from the beginning, with examples.
+
 @subsection mainpage_method_training Training
 
 Training extracts the laws:
@@ -78,6 +80,7 @@ purpose in a few places, which are listed in the development plan under
 
 | Where | What it covers |
 | --- | --- |
+| @ref tutorial | The method and the mathematics behind it, for high school students |
 | @ref development_environment | The Docker images, how to run them, and the Vim and VS Code setup |
 | @ref code_quality | Every automated check, and how to silence one |
 | [README](https://github.com/intensivedatacomp/Altx-cpp#readme) | Building, debugging and contributing |

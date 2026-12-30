@@ -1432,7 +1432,8 @@ HTML_STYLESHEET        =
 # own stylesheet rather than replacing it (that is HTML_STYLESHEET, which is
 # deprecated and breaks on every doxygen upgrade), so an upgrade changes the
 # base and the theme keeps overriding the same variables on top of it.
-HTML_EXTRA_STYLESHEET  = "@ALTX_DOXYGEN_AWESOME_DIR@/doxygen-awesome.css"
+HTML_EXTRA_STYLESHEET  = "@ALTX_DOXYGEN_AWESOME_DIR@/doxygen-awesome.css" \
+                         "@ALTX_SOURCE_DIR@/docs/custom.css"
 
 # The HTML_EXTRA_FILES tag can be used to specify one or more extra images or
 # other source files which should be copied to the HTML output directory. Note
